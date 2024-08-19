@@ -1,0 +1,4 @@
+# Ignore these directories:
+intermediate/
+# Ignore temporary files:
+*.tmp

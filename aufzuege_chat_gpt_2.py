@@ -46,7 +46,7 @@ class Elevator:
 class Person:
     def __init__(self, floor, elevator, target_floor):
         self.floor = floor
-        self.x = 20
+        self.x = 550
         self.y = FLOORS[floor] + 25
         self.radius = 15
         self.color = BLUE

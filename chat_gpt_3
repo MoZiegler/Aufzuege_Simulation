@@ -1,0 +1,121 @@
+import pygame
+import random
+import sys
+
+# Initialisierung von Pygame
+pygame.init()
+
+# Farben
+WHITE = (255, 255, 255)
+GRAY = (169, 169, 169)
+BLUE = (0, 0, 255)
+BLACK = (0, 0, 0)
+RED = (255, 0, 0)
+
+# Bildschirmgröße
+WIDTH, HEIGHT = 600, 400
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Elevator Simulation")
+
+# Stockwerkpositionen
+FLOORS = [300, 200, 100, 0]
+
+# Aufzugklasse
+class Elevator:
+    def __init__(self, x):
+        self.x = x
+        self.y = FLOORS[0]
+        self.width = 50
+        self.height = 50
+        self.color = GRAY
+        self.target_floor = random.choice([0, 1, 2, 3])
+        self.direction = random.choice([-1, 1])
+
+    def draw(self):
+        pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
+
+    def move(self):
+        if self.y < FLOORS[self.target_floor]:
+            self.y += 2
+        elif self.y > FLOORS[self.target_floor]:
+            self.y -= 2
+        else:
+            self.target_floor = random.choice([i for i in range(4) if i != self.target_floor])
+
+# Personklasse
+class Person:
+    def __init__(self, floor):
+        self.floor = floor
+        self.x = random.randint(20, 80)
+        self.y = FLOORS[floor] + 25
+        self.radius = 15
+        self.color = BLUE
+        self.waiting = True
+        self.in_elevator = False
+        self.target_floor = random.choice([i for i in range(4) if i != floor])
+
+    def draw(self):
+        if self.waiting or self.in_elevator:
+            pygame.draw.circle(screen, self.color, (self.x, self.y), self.radius)
+
+    def move_to_elevator(self, elevator):
+        if self.waiting and elevator.y == self.y - 25:
+            self.waiting = False
+            self.in_elevator = True
+            self.x = elevator.x + 25
+
+    def exit_elevator(self, elevator):
+        if self.in_elevator and elevator.y == FLOORS[self.target_floor]:
+            self.in_elevator = False
+            self.x += 40  # Move person out of the elevator
+
+# Initialisiere Aufzüge
+elevators = [Elevator(150), Elevator(275), Elevator(400)]
+
+# Liste für Personen
+persons = []
+
+# Spielschleife
+clock = pygame.time.Clock()
+running = True
+
+# Zufällig Personen erscheinen lassen
+person_spawn_time = 0
+
+while running:
+    screen.fill(WHITE)
+
+    # Ereignisse verarbeiten
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    # Aufzüge bewegen
+    for elevator in elevators:
+        elevator.move()
+
+    # Personen erscheinen lassen
+    if pygame.time.get_ticks() - person_spawn_time > 2000:  # Alle 2 Sekunden
+        new_person = Person(random.choice(range(4)))
+        persons.append(new_person)
+        person_spawn_time = pygame.time.get_ticks()
+
+    # Personen zeichnen und bewegen
+    for person in persons:
+        for elevator in elevators:
+            person.move_to_elevator(elevator)
+            person.exit_elevator(elevator)
+        person.draw()
+
+    # Stockwerke zeichnen
+    for floor in FLOORS:
+        pygame.draw.line(screen, BLACK, (0, floor + 50), (WIDTH, floor + 50), 2)
+
+    # Aufzüge zeichnen
+    for elevator in elevators:
+        elevator.draw()
+
+    # Bildschirm aktualisieren
+    pygame.display.flip()
+    clock.tick(30)

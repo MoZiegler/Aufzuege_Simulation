@@ -10,7 +10,7 @@ class Aufzug():
     strategie = 'random'"""
 
 
-    def __init__(self, stockwerk) -> None:
+    def __init__(self, stockwerk=0) -> None:
         self.gewichtskapazitaet = 1000 #kg
         self.personenkapazitaet = 10 #anzahl
         self.breite = 2 #meter
@@ -42,12 +42,15 @@ class Aufzug():
         pass
 
     # maybe:
-    def checkfloor(self):
+    def checkFloor(self):
         pass
 
     # stop:
-    def checkfloor(self):
+    def stop(self):
         pass
+
+    def to_string(self):
+        return "Aufzugsposition: x:"+str(self.x_rang)+" y:"+str(self.y_pos)
 
 
 class kleinerAufzug(Aufzug):
@@ -71,3 +74,4 @@ if __name__ == "__main__":
     B = kleinerAufzug()
     C = grosserAufzug()
     print(A.gewichtskapazitaet, B.gewichtskapazitaet, C.gewichtskapazitaet)
+    print(A.to_string())

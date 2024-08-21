@@ -7,20 +7,27 @@ class Statistik():
         self.genervtepersonen = 0 #aggregate by Person.despawn_genervt()
         self.befoerderungsdauer = []
 
-    def increment_gesamt(self):
+    def increment_gesamt(self) -> None:
         self.gesamtpersonen += 1
 
-    def increment_befoerdert(self):
+    def increment_befoerdert(self) -> None:
         self.befoerdertepersonen += 1
 
-    def increment_genervt(self):
+    def increment_genervt(self) -> None:
         self.genervtepersonen += 1
 
-    def append_dauer(self, time):
+    def append_dauer(self, time) -> None:
         self.befoerderungsdauer.append(time)
 
-    def get_befoerderungsdauer_mean(self):
-        return sum(self.befoerderungsdauer)/len(self.befoerderungsdauer)
+    def get_befoerderungsdauer_mean(self) -> float:
+        try: # zero division?
+            return sum(self.befoerderungsdauer)/len(self.befoerderungsdauer) 
+        except: 
+            return 0
+    
+    def to_string(self) -> str:
+        return ("Personen gesamt: "+str(self.gesamtpersonen)+", beförderte: "+str(self.befoerdertepersonen)+" genervte: "+str(self.genervtepersonen)+", mittlere Dauer: "+str(self.get_befoerderungsdauer_mean()))
+
     
 if __name__ == "__main__":
     s = Statistik()
@@ -38,3 +45,4 @@ if __name__ == "__main__":
     print(s.befoerdertepersonen)
     print(s.genervtepersonen)
     print(s.get_befoerderungsdauer_mean())
+    print(s.to_string())

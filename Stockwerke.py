@@ -1,14 +1,42 @@
+import Aufzuege
+import Personen
+import Statistik
+
 class Stockwerk():
-    def __init__(self, index=0) -> None:
+    def __init__(self, stat: Statistik.Statistik, index=0) -> None:
         self.index = index #index bzw. y postition 
         self.personenliste = [] 
         self.aufzugliste = []
+        self.stat = stat
 
     def selbstspawn(self):
         pass
 
-    def spawnPerson(self):
-        pass
+    def spawnPerson(self, stockwerkezahl)-> Personen.Person:
+        p = Personen.Person(stat=self.stat, startstockwerk=self.index, stockwerkezahl=stockwerkezahl)
+        self.personenliste.append(p)
+        return p
 
-    def spawnAufzug(self):
-        pass
+    def spawnAufzug(self, stockwerkindex) -> Aufzuege.Aufzug:
+        a = Aufzuege.Aufzug(stockwerkindex)
+        self.aufzugliste.append(a)
+        return a
+    
+    def spawnKleinerAufzug(self, stockwerkindex=0) -> Aufzuege.kleinerAufzug:
+        a = Aufzuege.kleinerAufzug(stockwerkindex)
+        self.aufzugliste.append(a)
+        return a
+    
+    def spawnGrosserAufzug(self, stockwerkindex=0) -> Aufzuege.grosserAufzug:
+        a = Aufzuege.grosserAufzug(stockwerkindex)
+        self.aufzugliste.append(a)
+        return a
+    
+    #Überladen
+    def to_string(self):
+        return "Stockwerkindex: "+str(self.index)+", Aufzugliste: "+str(self.aufzugliste)+", Personenliste: "+str(self.personenliste)
+    
+if __name__ == "__main__":
+    stat = Statistik.Statistik()
+    s = Stockwerk(stat)
+    print(s.to_string())

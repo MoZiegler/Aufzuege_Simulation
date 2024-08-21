@@ -1,5 +1,6 @@
 import random
 import time
+import Statistik
 
 class Person():
     def __init__(self, startstockwerk=0, stockwerke=2) -> None:
@@ -14,13 +15,13 @@ class Person():
         self.genervtzeit = self.startzeit + random.randint(10,20)
         self.spawn()
     
-    def spawn(self):
+    def spawn(self, stat: Statistik.Statistik):
         pass
 
-    def despawn_normal(self):
+    def despawn_normal(self, stat: Statistik.Statistik):
         pass
 
-    def despawn_genervt(self):
+    def despawn_genervt(self, stat: Statistik.Statistik):
         pass
 
     def aufzugrufknopf_druecken(self):

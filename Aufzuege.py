@@ -1,0 +1,73 @@
+class Aufzug():
+    """gewichtskapazitaet = 1000 #kg
+    personenkapazitaet = 10 #anzahl
+    breite = 2 #meter
+    geschwindigkeit = 0.5 #meter/sec
+    tuergeschwindigkeit= 5.0 #sec
+    personenliste = []
+    x_rang = 0
+    y_pos = 0
+    strategie = 'random'"""
+
+
+    def __init__(self, stockwerk) -> None:
+        self.gewichtskapazitaet = 1000 #kg
+        self.personenkapazitaet = 10 #anzahl
+        self.breite = 2 #meter
+        self.geschwindigkeit = 0.5 #meter/sec
+        self.tuergeschwindigkeit= 5.0 #sec
+        self.personenliste = []
+        self.x_rang = 0
+        self.y_pos = 0
+        self.stockwerk = stockwerk
+        self.strategie = 'random'
+
+    #nachher mit strategie, hier random:
+    def selfspawn(self):
+        pass
+
+    def closeDoor(self):
+        pass
+
+    def openDoor(self):
+        pass
+
+    def personenaufnehmen(self, person):
+        pass
+
+    def personenrauslassen(self, person):
+        pass
+
+    def move(self):
+        pass
+
+    # maybe:
+    def checkfloor(self):
+        pass
+
+    # stop:
+    def checkfloor(self):
+        pass
+
+
+class kleinerAufzug(Aufzug):
+    def __init__(self) -> None:
+        super().__init__()
+        self.gewichtskapazitaet = 1125 #kg
+        self.personenkapazitaet = 15 #anzahl
+        self.breite = 1.5 #meter
+        self.geschwindigkeit = 1.0 #meter/sec
+
+class grosserAufzug(Aufzug):
+    def __init__(self) -> None:
+        super().__init__()
+        self.gewichtskapazitaet = 2550 #kg
+        self.personenkapazitaet = 34 #anzahl
+        self.breite = 2.0 #meter
+        self.geschwindigkeit = 0.63 #meter/sec
+
+if __name__ == "__main__":
+    A = Aufzug()
+    B = kleinerAufzug()
+    C = grosserAufzug()
+    print(A.gewichtskapazitaet, B.gewichtskapazitaet, C.gewichtskapazitaet)

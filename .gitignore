@@ -1,5 +1,7 @@
 # Ignore these directories:
 intermediate/
 intermidiate/
+__pycache__/
 # Ignore temporary files:
 *.tmp
+*.py[cod]

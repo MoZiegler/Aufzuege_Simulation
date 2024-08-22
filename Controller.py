@@ -5,10 +5,11 @@ import Stockwerke
 import Aufzuege
 import Personen
 import Statistik
+import View
 
-STOCKWERKE = 6
-AUFZUEGE = 3
-LAUFZEIT = 60
+STOCKWERKE = 5
+AUFZUEGE = 4
+LAUFZEIT = 10
 
 class Controller():
     def __init__(self) -> None:
@@ -23,12 +24,15 @@ class Controller():
             self.Stockwerke.append(s)
         #Aufzüge im EG spawnen
         for i in range(AUFZUEGE):
-            a = self.Stockwerke[0].spawnAufzug(stockwerkindex=0)
+            a = self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
             self.Aufzuege.append(a)
         #Eine Person pro Stockwerk spawnen
         for i in range(STOCKWERKE):
             p = self.Stockwerke[i].spawnPerson(stockwerkezahl=STOCKWERKE)
             self.Personen.append(p)
+
+        # initialisiere die View:
+        self.view = View.view(stockwerkliste=self.Stockwerke, aufzugliste=self.Aufzuege, personenliste=self.Personen)
 
     def to_sting(self) -> str:
         s = ''
@@ -42,19 +46,23 @@ class Controller():
     def one_sec_loop(self, laufzeit):
             for sec in range(laufzeit):
                 print(sec)
-                time.sleep(1)
-
+                
                 #alle 10 sekunden, Personen zufällig spawnen:
                 if sec % 10 == 0:
                     i = random.choice([i for i in range(STOCKWERKE)])
                     pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     self.Personen.append(pi)
 
+                self.view.draw()
+                time.sleep(1)
+            
+            self.view.quit()
+
+
     def draw():
         pass
     
 if __name__ == "__main__":
     c = Controller()
-    c.one_sec_loop(laufzeit=10)
+    c.one_sec_loop(laufzeit=LAUFZEIT)
     print(c.to_sting())
-    

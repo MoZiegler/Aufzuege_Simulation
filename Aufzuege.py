@@ -10,14 +10,14 @@ class Aufzug():
     strategie = 'random'"""
 
 
-    def __init__(self, stockwerk=0) -> None:
+    def __init__(self, index=0, stockwerk=0) -> None:
         self.gewichtskapazitaet = 1000 #kg
         self.personenkapazitaet = 10 #anzahl
         self.breite = 2 #meter
         self.geschwindigkeit = 0.5 #meter/sec
         self.tuergeschwindigkeit= 5.0 #sec
         self.personenliste = []
-        self.x_rang = 0
+        self.x_rang = index
         self.y_pos = 0
         self.stockwerk = stockwerk
         self.strategie = 'random'

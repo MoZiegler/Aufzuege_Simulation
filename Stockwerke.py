@@ -17,8 +17,8 @@ class Stockwerk():
         self.personenliste.append(p)
         return p
 
-    def spawnAufzug(self, stockwerkindex) -> Aufzuege.Aufzug:
-        a = Aufzuege.Aufzug(stockwerkindex)
+    def spawnAufzug(self, x_rang, stockwerkindex) -> Aufzuege.Aufzug:
+        a = Aufzuege.Aufzug(x_rang, stockwerkindex)
         self.aufzugliste.append(a)
         return a
     

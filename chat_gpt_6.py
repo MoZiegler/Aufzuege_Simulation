@@ -109,6 +109,7 @@ class Person:
             self.in_elevator = False
             self.exiting = True
             self.elevator = None
+            
 
     def walk_out(self):
         if self.exiting:

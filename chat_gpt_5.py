@@ -24,32 +24,23 @@ class Elevator:
     def __init__(self, x):
         self.x = x
         self.y = FLOORS[0]
-        self.width = random.randint(50, 100)
+        self.width = 50
         self.height = 50
-        self.color = GRAY 
-        self.door_width = 0
-        self.max_door_width = self.width // 2
-        self.door_opening = False
-        self.door_closing = False
-        self.speed = max(1, 5 - self.width // 15)  # Breitere Aufzüge sind langsamer
-        self.door_speed = max(1, 5 - self.width // 20) 
+        self.color = GRAY
         self.target_floor = random.choice([0, 1, 2, 3])
         self.wait_time = 0  # Zeit, die der Aufzug an einem Stockwerk wartet
-        
 
     def draw(self):
         pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
-        pygame.draw.rect(screen, WHITE, (self.x, self.y, self.door_width, self.height))
-        pygame.draw.rect(screen, WHITE, (self.x + self.width - self.door_width, self.y, self.door_width, self.height))
 
     def move(self):
         if self.wait_time > 0:  # Wenn der Aufzug warten soll
             self.wait_time -= 1
         else:
             if self.y < FLOORS[self.target_floor]:
-                self.y += self.speed
+                self.y += 2
             elif self.y > FLOORS[self.target_floor]:
-                self.y -= self.speed
+                self.y -= 2
             else:
                 self.wait_time = 60  # Wartezeit in Frames (~2 Sekunden)
                 self.target_floor = random.choice([i for i in range(4) if i != self.target_floor])

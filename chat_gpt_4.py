@@ -30,7 +30,7 @@ class Elevator:
         self.color = GRAY
         self.door_width = self.width // 2
         self.door_open = False
-        self.speed = max(1, 5 - self.width // 20)  # Breitere Aufzüge sind langsamer
+        self.speed = max(1, 5 - self.width // 25)  # Breitere Aufzüge sind langsamer
         self.target_floor = random.choice([0, 1, 2, 3])
         self.wait_time = 0  # Zeit, die der Aufzug an einem Stockwerk wartet
 

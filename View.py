@@ -7,14 +7,17 @@ WHITE = (255, 255, 255)
 GRAY = (169, 169, 169)
 BLUE = (0, 0, 255)
 BLACK = (0, 0, 0)
+
 STOCKWERKHOEHE = 2.5
 STARTZONE = 3
 ENDZONE = 1
 BUFFER = 0.2
 FPS = 60
 PIXEL_PRO_METER = 50
+
 LINIENFARBE = BLACK
 LINIENDICKE = 2
+AUFZUGFARBE = GRAY
 
 class view():
     def __init__(self, stockwerkliste, aufzugliste, personenliste) -> None:
@@ -71,6 +74,10 @@ class view():
             #print(self.hoehe, stockwerk)
             pygame.draw.line(self.screen, LINIENFARBE, (aufzug, roof_height), (aufzug, ground_height), LINIENDICKE)
         pygame.draw.line(self.screen, LINIENFARBE, (self.aufzuegerechtsgrenze, roof_height), (self.aufzuegerechtsgrenze, ground_height), LINIENDICKE)
+
+        # Aufzüge Zeichnen:
+        for i, a in enumerate(self.aufzugliste):
+            pygame.draw.rect(self.screen, GRAY, (self.aufzuglinkspositionen[i], a.y_pos*PIXEL_PRO_METER, a.breite, STOCKWERKHOEHE))
 
         # Ereignisse verarbeiten
         for event in pygame.event.get():

@@ -1,4 +1,13 @@
-import stddraw as draw
+import sys
+import pygame as pg
+#import stddraw as draw
+
+#init
+pg.init()
+
+FPS = 60
+FramePerSec = pg.time.Clock()
+
 
 draw.setPenColor(draw.RED)
 x = 0.5
@@ -18,3 +27,9 @@ while True:
     draw.filledCircle(x, y, 0.02)
     draw.show(33)
     draw.clear()
+
+    for event in pg.event.get():
+        if event.type == pg.QUIT:
+            pg.quit()
+            sys.exit()
+        elif event.type == pg

@@ -23,16 +23,17 @@ FLOORS = [300, 200, 100, 0]
 # Aufzugklasse
 class Elevator:
     def __init__(self, x):
+        widths = [50,60,70,]
         self.x = x
         self.y = FLOORS[0]
-        self.width = random.randint(50, 100)
+        self.width = random.choice(widths)
         self.height = 50
         self.color = GRAY
         self.door_width = 0  # Initiale Türbreite (geschlossen)
         self.max_door_width = self.width // 2
         self.door_opening = False
         self.door_closing = False
-        self.speed = max(1, 5 - self.width // 20)  # Breitere Aufzüge sind langsamer
+        self.speed = max(1, 5 - self.width // 16)  # Breitere Aufzüge sind langsamer
         self.door_speed = max(1, 5 - self.width // 20)  # Breitere Aufzüge haben langsamer öffnende Türen
         self.target_floor = random.choice([0, 1, 2, 3])
         self.wait_time = 0  # Zeit, die der Aufzug an einem Stockwerk wartet
@@ -53,7 +54,7 @@ class Elevator:
             else:
                 self.moving = False
                 self.door_opening = True
-                self.wait_time = 60  # Wartezeit in Frames (~2 Sekunden)
+                self.wait_time = 80  # Wartezeit in Frames (~2 Sekunden)
         else:
             if self.wait_time > 0:
                 self.wait_time -= 1
@@ -92,11 +93,13 @@ class Person:
 
     def move_to_elevator(self, elevator):
         if self.waiting and elevator.y == self.y - 25 and elevator.wait_time > 0 and elevator.door_width == elevator.max_door_width:
-            self.waiting = False
-            self.in_elevator = True
-            self.elevator = elevator
-            self.x = elevator.x + elevator.width // 2  # Positioniere die Person in der Mitte des Aufzugs
-
+            if self.x < elevator.x + elevator.width // 2:  # Bewegt sich in Richtung des Aufzugs
+                self.x += 5  # Schrittweise Bewegung nach rechts
+            else:  # Person hat den Aufzug erreicht
+                self.waiting = False
+                self.in_elevator = True
+                self.elevator = elevator
+    
     def ride_elevator(self):
         if self.in_elevator and self.elevator:
             self.y = self.elevator.y + 25  # Synchronisiere die Y-Position mit dem Aufzug

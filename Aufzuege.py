@@ -15,12 +15,14 @@ class Aufzug():
         self.personenkapazitaet = 10 #anzahl
         self.breite = 2 #meter
         self.geschwindigkeit = 0.5 #meter/sec
-        self.tuergeschwindigkeit= 5.0 #sec
+        self.tuergeschwindigkeit= 0.5 #sec
         self.personenliste = []
         self.x_rang = index
         self.y_pos = 0
         self.stockwerk = stockwerk
         self.strategie = 'random'
+        self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
+        self.max_tuer_breite = self.breite / 2
 
     #nachher mit strategie, hier random:
     def selfspawn(self):
@@ -54,7 +56,7 @@ class Aufzug():
 
 
 class kleinerAufzug(Aufzug):
-    def __init__(self) -> None:
+    def __init__(self, index=0, stockwerk=0) -> None:
         super().__init__()
         self.gewichtskapazitaet = 1125 #kg
         self.personenkapazitaet = 15 #anzahl
@@ -62,7 +64,7 @@ class kleinerAufzug(Aufzug):
         self.geschwindigkeit = 1.0 #meter/sec
 
 class grosserAufzug(Aufzug):
-    def __init__(self) -> None:
+    def __init__(self, index=0, stockwerk=0) -> None:
         super().__init__()
         self.gewichtskapazitaet = 2550 #kg
         self.personenkapazitaet = 34 #anzahl

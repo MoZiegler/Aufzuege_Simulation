@@ -8,11 +8,12 @@ class Person():
         # random integer w/o startstockwerk: 
         # https://stackoverflow.com/questions/42999093/generate-random-number-in-range-excluding-some-numbers
         self.zielstockwerk = random.choice([i for i in range(stockwerkezahl) if i not in [startstockwerk]])
-        self.gewicht = random.gauss(mu=75, sigma=5.0)
-        self.stehposition = random.uniform(a=0, b=3.0)
+        self.gewicht = random.uniform(a=65, b=85) #random.gauss(mu=75, sigma=5.0)
+        self.stehposition = random.uniform(a=-0.5, b=0.5)
         self.startzeit = time.time()
         self.endzeit = None
         self.genervtzeit = self.startzeit + random.randint(10,20)
+        self.color = (random.randint(0,255), random.randint(0,255), random.randint(0,255))
         self.stat = stat
         self.stat.increment_gesamt()
     

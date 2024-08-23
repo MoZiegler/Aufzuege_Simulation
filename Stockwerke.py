@@ -22,13 +22,13 @@ class Stockwerk():
         self.aufzugliste.append(a)
         return a
     
-    def spawnKleinerAufzug(self, stockwerkindex=0) -> Aufzuege.kleinerAufzug:
-        a = Aufzuege.kleinerAufzug(stockwerkindex)
+    def spawnKleinerAufzug(self, x_rang=0, stockwerkindex=0) -> Aufzuege.kleinerAufzug:
+        a = Aufzuege.kleinerAufzug(x_rang, stockwerkindex)
         self.aufzugliste.append(a)
         return a
     
-    def spawnGrosserAufzug(self, stockwerkindex=0) -> Aufzuege.grosserAufzug:
-        a = Aufzuege.grosserAufzug(stockwerkindex)
+    def spawnGrosserAufzug(self, x_rang=0, stockwerkindex=0) -> Aufzuege.grosserAufzug:
+        a = Aufzuege.grosserAufzug(x_rang, stockwerkindex)
         self.aufzugliste.append(a)
         return a
     

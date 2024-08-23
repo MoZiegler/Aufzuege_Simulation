@@ -7,8 +7,8 @@ import Personen
 import Statistik
 import View
 
-STOCKWERKE = 5
-AUFZUEGE = 4
+STOCKWERKE = 4
+AUFZUEGE = 3
 LAUFZEIT = 10
 
 class Controller():
@@ -24,7 +24,12 @@ class Controller():
             self.Stockwerke.append(s)
         #Aufzüge im EG spawnen
         for i in range(AUFZUEGE):
-            a = self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
+            a = None
+            a= self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
+            """if i != 1:
+                a = self.Stockwerke[0].spawnKleinerAufzug(x_rang=i, stockwerkindex=0)
+            else:
+                a = self.Stockwerke[0].spawnGrosserAufzug(x_rang=i, stockwerkindex=0)"""
             self.Aufzuege.append(a)
         #Eine Person pro Stockwerk spawnen
         for i in range(STOCKWERKE):
@@ -45,7 +50,7 @@ class Controller():
 
     def one_sec_loop(self, laufzeit):
             for sec in range(laufzeit):
-                print(sec)
+                #print(sec)
                 
                 #alle 10 sekunden, Personen zufällig spawnen:
                 if sec % 10 == 0:

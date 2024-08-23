@@ -15,9 +15,9 @@ STARTZONE = 3
 ENDZONE = 1
 BUFFER = 0.2
 FPS = 60
-PIXEL_PRO_METER = 50
+PIXEL_PRO_METER = 100
 
-LINIENFARBE = BLACK
+LINIENFARBE = BLUE
 LINIENDICKE = 2
 
 PERSONENGROSSE = 1.7
@@ -55,8 +55,11 @@ class view():
         self.stockwerkhoehen = [int((h*STOCKWERKHOEHE+STOCKWERKHOEHE+BUFFER)*PIXEL_PRO_METER) for h in reversed(range(self.stockwerkezahl))]
         self.aufzugpositionen = [int(((a.x_rang*a.breite+BUFFER)+STARTZONE)*PIXEL_PRO_METER) for a in self.aufzugliste]
         self.aufzugpositionen2 = [(a.x_rang, a.breite, BUFFER) for a in self.aufzugliste]
-        self.aufzuglinkspositionen = [int(((a.x_rang*a.breite)+STARTZONE)*PIXEL_PRO_METER) if a.x_rang==0 else int((a.x_rang*(a.breite+BUFFER)+STARTZONE)*PIXEL_PRO_METER) for a in self.aufzugliste]
-        self.aufzuegerechtsgrenze = self.aufzuglinkspositionen[-1] + int((self.aufzugliste[-1].breite + BUFFER)*PIXEL_PRO_METER)
+        #self.aufzuglinkspositionen = [int(((a.x_rang*a.breite)+STARTZONE)*PIXEL_PRO_METER) if a.x_rang==0 else int((a.x_rang*(a.breite+BUFFER)+STARTZONE)*PIXEL_PRO_METER) for a in self.aufzugliste]
+        self.aufzuglinkspositionen = [int(STARTZONE*PIXEL_PRO_METER)]
+        for a in self.aufzugliste:
+            self.aufzuglinkspositionen.append( (self.aufzuglinkspositionen[-1] + (a.breite+BUFFER)*PIXEL_PRO_METER) )
+        self.aufzuegerechtsgrenze = self.aufzuglinkspositionen[-1] #+ int((self.aufzugliste[-1].breite + BUFFER)*PIXEL_PRO_METER)
         #print("gesamthöhe:",self.hoehe,"höhen:",self.stockwerkhoehen)
         #print("gesamtbreite:",self.breite,"aufzug-x-position:",self.aufzuglinkspositionen,"rechte grenze:",self.aufzuegerechtsgrenze)
 
@@ -115,11 +118,11 @@ class view():
             width = a.breite*PIXEL_PRO_METER
             door_width = (a.max_tuer_breite - a.tuer_breite) * PIXEL_PRO_METER
             pygame.draw.rect(self.screen, GRAY, (x, y, width, height))
-            #print(x, y, width, height)
+            print(x, y, width, height)
             # Türen zeichnen
             pygame.draw.rect(self.screen, BLACK, (x, y, door_width, height))
-            pygame.draw.rect(self.screen, WHITE, (x + width - door_width, y, door_width, height))
-            print(x, y, door_width, height)
+            pygame.draw.rect(self.screen, BLACK, (x + width - door_width, y, door_width, height))
+            #print(x, y, door_width, height)
             
             #zuletzt Personen einzeichnen
             for j, p in enumerate(a.personenliste):

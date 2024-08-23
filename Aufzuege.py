@@ -1,3 +1,9 @@
+import random
+
+import Personen
+#import Stockwerke
+
+
 class Aufzug():
     """gewichtskapazitaet = 1000 #kg
     personenkapazitaet = 10 #anzahl
@@ -13,6 +19,7 @@ class Aufzug():
     def __init__(self, index=0, stockwerk=0) -> None:
         self.gewichtskapazitaet = 1000 #kg
         self.personenkapazitaet = 10 #anzahl
+        self.geladenes_gewicht = 0
         self.breite = 2 #meter
         self.geschwindigkeit = 0.5 #meter/sec
         self.tuergeschwindigkeit= 0.5 #sec
@@ -20,7 +27,10 @@ class Aufzug():
         self.x_rang = index
         self.y_pos = 0
         self.stockwerk = stockwerk
+        self.zielstockwerk = 0
         self.strategie = 'random'
+        self.aufwaerts = True
+        self.tuer_offen = False
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
         self.max_tuer_breite = self.breite / 2
 
@@ -29,20 +39,62 @@ class Aufzug():
         pass
 
     def closeDoor(self):
-        pass
+        self.tuer_breite = max(0, self.tuer_breite - self.tuergeschwindigkeit)
+        if 0 - self.tuer_breite <= 0.001:
+            self.tuer_offen = False
+        return
 
     def openDoor(self):
+        self.tuer_breite = min(self.max_tuer_breite, self.tuer_breite + self.tuergeschwindigkeit)
+        if self.max_tuer_breite - self.tuer_breite <= 0.001:
+            self.tuer_offen = True
+        return
+
+    def personenaufnehmen(self, stockwerk):
+        for i, p in enumerate(stockwerk.personenliste):
+            if p.wartet:
+                self.personenliste.append(stockwerk.personenliste.pop(i))
+                p.wartet = False
         pass
 
-    def personenaufnehmen(self, person):
-        pass
-
-    def personenrauslassen(self, person):
-        pass
+    def personenrauslassen(self, stockwerk):
+        for i, p in enumerate(self.personenliste):
+            if p.zielstockwerk == stockwerk.index:
+                #p.despawn_normal()
+                p.wartet = False
+                p.startstockwerk = p.zielstockwerk
+                stockwerk.append(self.personenliste.pop(i))
 
     def move(self):
         pass
 
+    def exitFloor(self, index: int, stockwerk):
+        self.stockwerk = None
+        return stockwerk.aufzugliste.pop(index)
+
+    
+    def enterFloor(self, index: int, stockwert):
+        """self.stockwerk = None
+        return stockwerk.aufzugliste.pop(index)"""
+        pass
+
+    def chooseTarget(self, startstockwerk: int, stockwerkliste):
+        if self.strategie == 'random':
+            self.zielstockwerk = random.choice([i for i in stockwerkliste if i not in [startstockwerk]])
+        if self.strategie == 'alle':
+            if startstockwerk == stockwerkliste[0]:
+                self.aufwaerts = True
+            if startstockwerk == stockwerkliste[-1]:
+                self.aufwaerts = False
+            if self.aufwaerts and startstockwerk < stockwerkliste[-1]:
+                self.zielstockwerk = startstockwerk + 1
+            if not self.aufwaerts and startstockwerk > stockwerkliste[0]:
+                self.zielstockwerk = startstockwerk - 1
+        if self.strategie == 'demokratie':
+            votes = [p.zielstockwerk for p in self.personenliste]
+            # https://stackoverflow.com/questions/1518522/find-the-most-common-element-in-a-list
+            self.zielstockwerk = max(set(votes), key=votes.count)
+    
     # maybe:
     def checkFloor(self):
         pass
@@ -57,19 +109,23 @@ class Aufzug():
 
 class kleinerAufzug(Aufzug):
     def __init__(self, index=0, stockwerk=0) -> None:
-        super().__init__()
+        super().__init__(index, stockwerk)
         self.gewichtskapazitaet = 1125 #kg
         self.personenkapazitaet = 15 #anzahl
         self.breite = 1.5 #meter
         self.geschwindigkeit = 1.0 #meter/sec
+        self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
+        self.max_tuer_breite = self.breite / 2
 
 class grosserAufzug(Aufzug):
     def __init__(self, index=0, stockwerk=0) -> None:
-        super().__init__()
+        super().__init__(index, stockwerk)
         self.gewichtskapazitaet = 2550 #kg
         self.personenkapazitaet = 34 #anzahl
         self.breite = 2.0 #meter
         self.geschwindigkeit = 0.63 #meter/sec
+        self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
+        self.max_tuer_breite = self.breite / 2
 
 if __name__ == "__main__":
     A = Aufzug()

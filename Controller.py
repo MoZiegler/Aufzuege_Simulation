@@ -7,14 +7,15 @@ import Personen
 import Statistik
 import View
 
-STOCKWERKE = 4
-AUFZUEGE = 3
+STOCKWERKE = 3
+AUFZUEGE = 4
 LAUFZEIT = 10
 
 class Controller():
     def __init__(self) -> None:
         self.Stockwerke = []
         self.Aufzuege = []
+        self.FreieAufzuege = []
         self.Personen = []
         self.stat = Statistik.Statistik()
 
@@ -25,11 +26,11 @@ class Controller():
         #Aufzüge im EG spawnen
         for i in range(AUFZUEGE):
             a = None
-            a= self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
-            """if i != 1:
+            #a= self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
+            if i != 0:
                 a = self.Stockwerke[0].spawnKleinerAufzug(x_rang=i, stockwerkindex=0)
             else:
-                a = self.Stockwerke[0].spawnGrosserAufzug(x_rang=i, stockwerkindex=0)"""
+                a = self.Stockwerke[0].spawnGrosserAufzug(x_rang=i, stockwerkindex=0)
             self.Aufzuege.append(a)
         #Eine Person pro Stockwerk spawnen
         for i in range(STOCKWERKE):
@@ -57,6 +58,27 @@ class Controller():
                     i = random.choice([i for i in range(STOCKWERKE)])
                     pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     self.Personen.append(pi)
+                
+                #Wenn Aufzüge in Stockwerk:
+                for i, s in enumerate(self.Stockwerke):
+                    for j, a in enumerate(s.aufzugliste):
+                        if not a.tuer_offen:
+                            a.openDoor()
+                            continue
+                        if a.tuer_offen:
+                            if len(a.personenliste) > 0:
+                                a.personenrauslassen(s)
+                            a.personenaufnehmen(s)
+                            # Neues Zielstockwerk für den Aufzug bestimmen:
+                            a.chooseTarget(startstockwerk=i, stockwerkliste=[s for s in range(STOCKWERKE)])
+                            # Aufzug aus dem Stockwerk nehmen:
+                            self.FreieAufzuege.append(a.exitFloor(j, s))
+                
+                #Wenn Aufzüge nicht in stockwerk:
+                for a in self.FreieAufzuege:
+                    a.move()
+                        
+                            
 
                 self.view.draw()
                 time.sleep(1)

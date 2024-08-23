@@ -14,6 +14,7 @@ class Person():
         self.endzeit = None
         self.genervtzeit = self.startzeit + random.randint(10,20)
         self.color = (random.randint(0,255), random.randint(0,255), random.randint(0,255))
+        self.wartet = True
         self.stat = stat
         self.stat.increment_gesamt()
     

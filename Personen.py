@@ -35,6 +35,9 @@ class Person():
     def stockwerktaste_betaetigen(self):
         pass
 
+    def __repr__(self) -> str:
+        return str("Farbe: "+str(self.color)+", Gewicht: "+str(self.gewicht))
+
 if __name__ == "__main__":
     stat = Statistik.Statistik()
     andre = Person(stat, stockwerkezahl=3)

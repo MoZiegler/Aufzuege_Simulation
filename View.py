@@ -20,7 +20,7 @@ class view():
         # Stockwerke sind 2,50m hoch
         self.hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 2*BUFFER*PIXEL_PRO_METER
         # Aufzug y_pos Modifizieren, :
-        self.EG_hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 1*BUFFER*PIXEL_PRO_METER
+        self.EG_hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 1*BUFFER*PIXEL_PRO_METERp.stehposition*PIXEL_PRO_METER
         
         # Initialisierung von Pygame
         pygame.init()
@@ -63,6 +63,21 @@ class view():
         kopfgroesse = KOPFGROESSE*PIXEL_PRO_METER
         pygame.draw.circle(self.screen, p.color, (x, y_kopf), kopfgroesse)
         pygame.draw.polygon(self.screen, p.color, ((x1,y_koerper), (x,y_kopf), (x2,y_koerper)))
+    
+    def drawPerson2(self, p: Personen.Person, x, y):
+        x = x + p.stehposition*PIXEL_PRO_METER
+        fatness = (p.gewicht/75)**2
+        #fatness = p.gewicht - 75
+        #print(p.gewicht, fatness)
+        x1 = x - PERSONENBREITE*PIXEL_PRO_METER*fatness 
+        x2 = x + PERSONENBREITE*PIXEL_PRO_METER*fatness
+        #height = PERSONENGROSSE*PIXEL_PRO_METER
+        #width = PERSONENBREITE*PIXEL_PRO_METER
+        y_kopf = y - PERSONENGROSSE*PIXEL_PRO_METER
+        y_koerper = y
+        kopfgroesse = KOPFGROESSE*PIXEL_PRO_METER
+        pygame.draw.circle(self.screen, p.color, (x, y_kopf), kopfgroesse)
+        pygame.draw.polygon(self.screen, p.color, ((x1,y_koerper), (x,y_kopf), (x2,y_koerper)))
 
     def draw(self):
         self.screen.fill(WHITE)
@@ -86,7 +101,10 @@ class view():
         # Stockwerke zeichnen mit Reisenden:
         for i, s in enumerate(self.stockwerkliste):
             for j, p in enumerate(s.personenliste):
-                x = STARTZONE*0.5*PIXEL_PRO_METER
+                if p.wartet:
+                    x = STARTZONE*0.5*PIXEL_PRO_METER
+                else:
+                    x = self.breite - (ENDZONE*0.5*PIXEL_PRO_METER)
                 self.drawPerson(p, x=x, y=self.stockwerkhoehen[i])
             #print(s.personenliste)
 

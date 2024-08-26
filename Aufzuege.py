@@ -20,14 +20,14 @@ class Aufzug():
         self.personenkapazitaet = 10 #anzahl
         self.geladenes_gewicht = 0
         self.breite = 2 #meter
-        self.geschwindigkeit = 0.5 #meter/sec
-        self.tuergeschwindigkeit= 0.5 #sec
+        self.geschwindigkeit = 0.5/FPS #meter/sec
+        self.tuergeschwindigkeit= 0.5/FPS #sec
         self.personenliste = []
         self.x_rang = index
         self.y_pos = 0
         self.stockwerk = stockwerk
         self.zielstockwerk = 0
-        self.strategie = 'alle' # 'random'
+        self.strategie = 'random' #'alle' # 'random'
         self.aufwaerts = True
         self.tuer_offen = False
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
@@ -39,13 +39,13 @@ class Aufzug():
 
     def closeDoor(self):
         self.tuer_breite = max(0, self.tuer_breite - self.tuergeschwindigkeit)
-        if 0 - self.tuer_breite <= 0.001:
+        if abs(0 - self.tuer_breite) <= 0.001:
             self.tuer_offen = False
         return
 
     def openDoor(self):
         self.tuer_breite = min(self.max_tuer_breite, self.tuer_breite + self.tuergeschwindigkeit)
-        if self.max_tuer_breite - self.tuer_breite <= 0.001:
+        if abs(self.max_tuer_breite - self.tuer_breite) <= 0.00001:
             self.tuer_offen = True
         return
 
@@ -62,7 +62,7 @@ class Aufzug():
                 #p.despawn_normal()
                 p.wartet = False
                 p.startstockwerk = p.zielstockwerk
-                stockwerk.append(self.personenliste.pop(i))
+                stockwerk.personenliste.append(self.personenliste.pop(i))
 
     def move(self):
         if self.aufwaerts:
@@ -86,10 +86,13 @@ class Aufzug():
         return stockwerk.aufzugliste.pop(index)
 
     
-    def enterFloor(self, index: int, stockwert):
+    def enterTargetFloor(self, index, freieAufzugsliste: list, stockwerkliste: list):
+        print(self. stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index)
+        self.stockwerk = self.zielstockwerk
+        stockwerkliste[self.zielstockwerk].aufzugliste.append(freieAufzugsliste.pop(index))
         """self.stockwerk = None
         return stockwerk.aufzugliste.pop(index)"""
-        pass
+        return
 
     def chooseTarget(self, startstockwerk: int, stockwerkliste):
         if self.strategie == 'random':
@@ -109,8 +112,11 @@ class Aufzug():
             self.zielstockwerk = max(set(votes), key=votes.count)
     
     # maybe:
-    def checkFloor(self):
-        pass
+    def checkFloor(self) -> bool:
+        if abs(self.y_pos - (self.zielstockwerk * STOCKWERKHOEHE)) <= 0.00001:
+            return True
+        else:
+            return False
 
     # stop:
     def stop(self):
@@ -126,7 +132,7 @@ class kleinerAufzug(Aufzug):
         self.gewichtskapazitaet = 1125 #kg
         self.personenkapazitaet = 15 #anzahl
         self.breite = 1.5 #meter
-        self.geschwindigkeit = 1.0 #meter/sec
+        self.geschwindigkeit = 1.0/FPS #meter/sec
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
         self.max_tuer_breite = self.breite / 2
 
@@ -136,7 +142,7 @@ class grosserAufzug(Aufzug):
         self.gewichtskapazitaet = 2550 #kg
         self.personenkapazitaet = 34 #anzahl
         self.breite = 2.0 #meter
-        self.geschwindigkeit = 0.63 #meter/sec
+        self.geschwindigkeit = 0.63/FPS #meter/sec
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
         self.max_tuer_breite = self.breite / 2
 

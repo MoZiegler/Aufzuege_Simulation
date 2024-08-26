@@ -58,9 +58,15 @@ class Controller():
                     self.Personen.append(pi)
                 
                 #Wenn Aufzüge nicht in stockwerk:
-                for a in self.FreieAufzuege:
-                    a.move()
-                        
+                for i, a in enumerate(self.FreieAufzuege):
+                    if a.tuer_offen:
+                        a.closeDoor()
+                        continue
+                    else:
+                        if a.checkFloor():
+                            # quick and dirty enterFloor function: assume well-ordered floors, 0=EG, 1=1st etc.
+                            a.enterTargetFloor(i, self.FreieAufzuege, self.Stockwerke)
+                        a.move()
 
                 #Wenn Aufzüge in Stockwerk:
                 for i, s in enumerate(self.Stockwerke):
@@ -68,7 +74,7 @@ class Controller():
                         if not a.tuer_offen:
                             a.openDoor()
                             continue
-                        if a.tuer_offen:
+                        else:
                             if len(a.personenliste) > 0:
                                 a.personenrauslassen(s)
                             a.personenaufnehmen(s)
@@ -81,7 +87,7 @@ class Controller():
                             
 
                 self.view.draw()
-                time.sleep(1)
+                time.sleep(1/FPS)
             
             self.view.quit()
 

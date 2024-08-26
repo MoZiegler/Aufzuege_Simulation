@@ -27,7 +27,7 @@ class Aufzug():
         self.y_pos = 0
         self.stockwerk = stockwerk
         self.zielstockwerk = 0
-        self.strategie = 'random' #'alle' # 'random'
+        self.strategie = STRATEGIE
         self.aufwaerts = True
         self.tuer_offen = False
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
@@ -87,8 +87,9 @@ class Aufzug():
 
     
     def enterTargetFloor(self, index, freieAufzugsliste: list, stockwerkliste: list):
-        print(self. stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index)
+        print(self.stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index, self.y_pos, stockwerkliste[self.zielstockwerk].index* STOCKWERKHOEHE)
         self.stockwerk = self.zielstockwerk
+        self.y_pos = stockwerkliste[self.zielstockwerk].index * STOCKWERKHOEHE
         stockwerkliste[self.zielstockwerk].aufzugliste.append(freieAufzugsliste.pop(index))
         """self.stockwerk = None
         return stockwerk.aufzugliste.pop(index)"""
@@ -96,20 +97,25 @@ class Aufzug():
 
     def chooseTarget(self, startstockwerk: int, stockwerkliste):
         if self.strategie == 'random':
-            self.zielstockwerk = random.choice([i for i in stockwerkliste if i not in [startstockwerk]])
+            self.zielstockwerk = random.choice([i for i in stockwerkliste if i != startstockwerk])
         if self.strategie == 'alle':
-            if startstockwerk == stockwerkliste[0]:
+            """if startstockwerk == stockwerkliste[0]:
                 self.aufwaerts = True
             if startstockwerk == stockwerkliste[-1]:
-                self.aufwaerts = False
+                self.aufwaerts = False"""
             if self.aufwaerts and startstockwerk < stockwerkliste[-1]:
                 self.zielstockwerk = startstockwerk + 1
             if not self.aufwaerts and startstockwerk > stockwerkliste[0]:
                 self.zielstockwerk = startstockwerk - 1
-        if self.strategie == 'demokratie':
+        if self.strategie == 'demokratisch':
             votes = [p.zielstockwerk for p in self.personenliste]
             # https://stackoverflow.com/questions/1518522/find-the-most-common-element-in-a-list
             self.zielstockwerk = max(set(votes), key=votes.count)
+
+        if self.zielstockwerk < startstockwerk:
+            self.aufwaerts = False
+        if self.zielstockwerk > startstockwerk:
+            self.aufwaerts = True
     
     # maybe:
     def checkFloor(self) -> bool:

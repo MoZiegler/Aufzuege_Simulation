@@ -48,11 +48,11 @@ class Controller():
 
 
     def one_sec_loop(self, laufzeit):
-            for sec in range(laufzeit):
+            for frame in range(laufzeit):
                 #print(sec)
                 
-                #alle 10 sekunden, Personen zufällig spawnen:
-                if sec % 10 == 0:
+                #alle 1 sekunden, Personen zufällig spawnen:
+                if frame % (FPS) == 0:
                     i = random.choice([i for i in range(STOCKWERKE)])
                     pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     self.Personen.append(pi)
@@ -61,7 +61,6 @@ class Controller():
                 for i, a in enumerate(self.FreieAufzuege):
                     if a.tuer_offen:
                         a.closeDoor()
-                        continue
                     else:
                         if a.checkFloor():
                             # quick and dirty enterFloor function: assume well-ordered floors, 0=EG, 1=1st etc.
@@ -73,7 +72,6 @@ class Controller():
                     for j, a in enumerate(s.aufzugliste):
                         if not a.tuer_offen:
                             a.openDoor()
-                            continue
                         else:
                             if len(a.personenliste) > 0:
                                 a.personenrauslassen(s)

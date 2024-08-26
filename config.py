@@ -1,7 +1,8 @@
 STOCKWERKE = 3
 AUFZUEGE = 4
-LAUFZEIT = 3000 # Frames
+LAUFZEIT = 1200 # Frames
 FPS = 30 # Frames Per Second
+STRATEGIE = 'self.zielstockwerk < startstockwerk:' #'alle' # 'random' #
 
 # Farben
 WHITE = (255, 255, 255)

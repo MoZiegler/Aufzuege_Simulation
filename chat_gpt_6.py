@@ -22,11 +22,11 @@ FLOORS = [300, 200, 100, 0]
 
 # Aufzugklasse
 class Elevator:
+    
     def __init__(self, x):
-        widths = [50,60,70,]
         self.x = x
         self.y = FLOORS[0]
-        self.width = random.choice(widths)
+        self.width = random.randint(60,70)
         self.height = 50
         self.color = GRAY
         self.door_width = 0  # Initiale Türbreite (geschlossen)
@@ -38,10 +38,11 @@ class Elevator:
         self.target_floor = random.choice([0, 1, 2, 3])
         self.wait_time = 0  # Zeit, die der Aufzug an einem Stockwerk wartet
         self.moving = True
+        self.occupants = []  # Liste der Personen im Aufzug
+        self.max_occupants = 5  # Maximal 5 Personen
 
     def draw(self):
         pygame.draw.rect(screen, self.color, (self.x, self.y, self.width, self.height))
-        # Türen zeichnen
         pygame.draw.rect(screen, WHITE, (self.x, self.y, self.door_width, self.height))
         pygame.draw.rect(screen, WHITE, (self.x + self.width - self.door_width, self.y, self.door_width, self.height))
 
@@ -63,7 +64,7 @@ class Elevator:
                     if self.door_width >= self.max_door_width:
                         self.door_width = self.max_door_width
                         self.door_opening = False
-                elif self.wait_time < 30 and not self.door_closing:
+                elif not self.door_closing and (self.wait_time >= 0 or len(self.occupants) >= self.max_occupants):
                     self.door_closing = True
                 elif self.door_closing:
                     self.door_width -= self.door_speed
@@ -72,6 +73,13 @@ class Elevator:
                         self.door_closing = False
                         self.moving = True
                         self.target_floor = random.choice([i for i in range(4) if i != self.target_floor])
+
+    def add_occupant(self, person):
+        if len(self.occupants) < self.max_occupants:
+            self.occupants.append(person)
+
+    def remove_occupants(self):
+        self.occupants = [person for person in self.occupants if person.exiting == False]
 
 # Personklasse
 class Person:
@@ -86,30 +94,42 @@ class Person:
         self.exiting = False
         self.target_floor = random.choice([i for i in range(4) if i != floor])
         self.elevator = None  # Der Aufzug, den die Person nimmt
+        self.waiting_time = random.randint(100, 300)  # Zufällige Wartezeit in Millisekunde
+        self.spawn_time = pygame.time.get_ticks()
 
     def draw(self):
         if self.waiting or self.in_elevator or self.exiting:
             pygame.draw.circle(screen, self.color, (self.x, self.y), self.radius)
 
+    def leave_if_wait_too_long(self):
+        if self.waiting and (pygame.time.get_ticks() - self.spawn_time )> self.waiting_time: 
+            print(55555)
+            self.x -= 2  # Bewege die Person nach links
+            if self.x < -self.radius:  # Wenn die Person aus dem Bildschirm raus ist
+                self.waiting = False  # Person verschwindet
+                global spawned_person_count
+                spawned_person_count -= 1  # Reduziere die gespawnte Personenzahl, da sie weggeht
+
     def move_to_elevator(self, elevator):
         if self.waiting and elevator.y == self.y - 25 and elevator.wait_time > 0 and elevator.door_width == elevator.max_door_width:
-            if self.x < elevator.x + elevator.width // 2:  # Bewegt sich in Richtung des Aufzugs
-                self.x += 5  # Schrittweise Bewegung nach rechts
-            else:  # Person hat den Aufzug erreicht
-                self.waiting = False
-                self.in_elevator = True
-                self.elevator = elevator
-    
+            self.waiting = False
+            self.in_elevator = True
+            self.elevator = elevator
+            self.x = elevator.x + elevator.width // 2  # Positioniere die Person in der Mitte des Aufzugs
+            elevator.add_occupant(self)
+
     def ride_elevator(self):
         if self.in_elevator and self.elevator:
             self.y = self.elevator.y + 25  # Synchronisiere die Y-Position mit dem Aufzug
 
     def exit_elevator(self):
-        if self.in_elevator and self.elevator and self.elevator.y == FLOORS[self.target_floor] and self.elevator.wait_time > 0 and elevator.door_width == elevator.max_door_width:
+        if self.in_elevator and self.elevator and self.elevator.y == FLOORS[self.target_floor] and self.elevator.wait_time > 0 and self.elevator.door_width == self.elevator.max_door_width:
             self.in_elevator = False
             self.exiting = True
+            self.elevator.remove_occupants()
             self.elevator = None
-            
+            global transported_person_count
+            transported_person_count += 1  # Zähler für beförderte Personen erhöhen
 
     def walk_out(self):
         if self.exiting:
@@ -122,6 +142,10 @@ elevators = [Elevator(150), Elevator(275), Elevator(400)]
 
 # Liste für Personen
 persons = []
+
+#Zählvariablen
+spawned_person_count = 0
+transported_person_count = 0
 
 # Spielschleife
 clock = pygame.time.Clock()
@@ -136,8 +160,7 @@ while running:
     # Ereignisse verarbeiten
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
-            pygame.quit()
-            sys.exit()
+            running = False
 
     # Aufzüge bewegen
     for elevator in elevators:
@@ -147,6 +170,7 @@ while running:
     if pygame.time.get_ticks() - person_spawn_time > 2000:  # Alle 2 Sekunden
         new_person = Person(random.choice(range(4)))
         persons.append(new_person)
+        spawned_person_count += 1  # Zähler für gespawnte Personen erhöhen
         person_spawn_time = pygame.time.get_ticks()
 
     # Personen zeichnen und bewegen
@@ -169,4 +193,10 @@ while running:
     # Bildschirm aktualisieren
     pygame.display.flip()
     clock.tick(30)
-    
+
+   # Ausgabe der Ergebnisse am Ende der Simulation
+print(spawned_person_count)
+print(transported_person_count)
+
+pygame.quit()
+sys.exit()

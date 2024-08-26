@@ -1,8 +1,7 @@
 import random
-
 import Personen
 #import Stockwerke
-
+from config import *
 
 class Aufzug():
     """gewichtskapazitaet = 1000 #kg
@@ -28,7 +27,7 @@ class Aufzug():
         self.y_pos = 0
         self.stockwerk = stockwerk
         self.zielstockwerk = 0
-        self.strategie = 'random'
+        self.strategie = 'alle' # 'random'
         self.aufwaerts = True
         self.tuer_offen = False
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
@@ -66,6 +65,20 @@ class Aufzug():
                 stockwerk.append(self.personenliste.pop(i))
 
     def move(self):
+        if self.aufwaerts:
+            if self.y_pos + self.geschwindigkeit > self.zielstockwerk * STOCKWERKHOEHE:
+                self.y_pos = self.zielstockwerk * STOCKWERKHOEHE
+            else:
+                self.y_pos = min(self.y_pos + self.geschwindigkeit, (STOCKWERKE-1) * STOCKWERKHOEHE)
+            if self.y_pos + self.geschwindigkeit > (STOCKWERKE-1) * STOCKWERKHOEHE:
+                self.aufwaerts = False
+        else:
+            if self.y_pos - self.geschwindigkeit < self.zielstockwerk * STOCKWERKHOEHE:
+                self.y_pos = self.zielstockwerk * STOCKWERKHOEHE
+            else:
+                self.y_pos = max(self.y_pos - self.geschwindigkeit, 0)
+            if self.y_pos - self.geschwindigkeit < 0:
+                self.aufwaerts = True
         pass
 
     def exitFloor(self, index: int, stockwerk):

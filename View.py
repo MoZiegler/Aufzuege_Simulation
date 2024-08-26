@@ -4,28 +4,7 @@ import pygame
 import random
 import sys
 
-# Farben
-WHITE = (255, 255, 255)
-GRAY = (169, 169, 169)
-BLUE = (0, 0, 255)
-BLACK = (0, 0, 0)
-
-STOCKWERKHOEHE = 2.5
-STARTZONE = 3
-ENDZONE = 1
-BUFFER = 0.2
-FPS = 60
-PIXEL_PRO_METER = 100
-
-LINIENFARBE = BLUE
-LINIENDICKE = 2
-
-PERSONENGROSSE = 1.7
-PERSONENBREITE = 0.25
-KOPFGROESSE = 0.15
-PERSONENFARBE = BLUE
-
-AUFZUGFARBE = GRAY
+from config import *
 
 class view():
     def __init__(self, stockwerkliste, aufzugliste, personenliste) -> None:
@@ -86,6 +65,8 @@ class view():
         pygame.draw.polygon(self.screen, p.color, ((x1,y_koerper), (x,y_kopf), (x2,y_koerper)))
 
     def draw(self):
+        self.screen.fill(WHITE)
+
         # Stockwerke zeichnen
         roof_height=BUFFER*PIXEL_PRO_METER
         ground_height = self.stockwerkhoehen[0]
@@ -112,21 +93,22 @@ class view():
         # Aufzüge Zeichnen mit Passagieren:
         for i, a in enumerate(self.aufzugliste):
             height = (STOCKWERKHOEHE - BUFFER)*PIXEL_PRO_METER
-            y = self.EG_hoehe + a.y_pos*PIXEL_PRO_METER - height
+            y_person = self.EG_hoehe - a.y_pos*PIXEL_PRO_METER
+            y_elevator = y_person - height
             x = self.aufzuglinkspositionen[i] + 0.5*BUFFER*PIXEL_PRO_METER
-            x_middle = x + a.breite*PIXEL_PRO_METER
+            x_middle = x + a.breite*PIXEL_PRO_METER/2
             width = a.breite*PIXEL_PRO_METER
             door_width = (a.max_tuer_breite - a.tuer_breite) * PIXEL_PRO_METER
-            pygame.draw.rect(self.screen, GRAY, (x, y, width, height))
-            print(x, y, width, height)
+            pygame.draw.rect(self.screen, GRAY, (x, y_elevator, width, height))
+            print(x, y_elevator, width, height)
             # Türen zeichnen
-            pygame.draw.rect(self.screen, BLACK, (x, y, door_width, height))
-            pygame.draw.rect(self.screen, BLACK, (x + width - door_width, y, door_width, height))
+            pygame.draw.rect(self.screen, BLACK, (x, y_elevator, door_width, height))
+            pygame.draw.rect(self.screen, BLACK, (x + width - door_width, y_elevator, door_width, height))
             #print(x, y, door_width, height)
             
             #zuletzt Personen einzeichnen
             for j, p in enumerate(a.personenliste):
-                self.drawPerson(p, x_middle, y)
+                self.drawPerson(p, x_middle, y_person)
             
 
 

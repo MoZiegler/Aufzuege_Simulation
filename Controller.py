@@ -7,9 +7,7 @@ import Personen
 import Statistik
 import View
 
-STOCKWERKE = 3
-AUFZUEGE = 4
-LAUFZEIT = 10
+from config import *
 
 class Controller():
     def __init__(self) -> None:
@@ -59,6 +57,11 @@ class Controller():
                     pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     self.Personen.append(pi)
                 
+                #Wenn Aufzüge nicht in stockwerk:
+                for a in self.FreieAufzuege:
+                    a.move()
+                        
+
                 #Wenn Aufzüge in Stockwerk:
                 for i, s in enumerate(self.Stockwerke):
                     for j, a in enumerate(s.aufzugliste):
@@ -74,10 +77,7 @@ class Controller():
                             # Aufzug aus dem Stockwerk nehmen:
                             self.FreieAufzuege.append(a.exitFloor(j, s))
                 
-                #Wenn Aufzüge nicht in stockwerk:
-                for a in self.FreieAufzuege:
-                    a.move()
-                        
+                
                             
 
                 self.view.draw()

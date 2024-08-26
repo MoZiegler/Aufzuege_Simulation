@@ -7,6 +7,7 @@ class Stockwerk():
         self.index = index #index bzw. y postition 
         self.personenliste = [] 
         self.aufzugliste = []
+        self.name = str(index) # EG, 1, 2, ...
         self.stat = stat
 
     def selbstspawn(self):
@@ -31,6 +32,9 @@ class Stockwerk():
         a = Aufzuege.grosserAufzug(x_rang, stockwerkindex)
         self.aufzugliste.append(a)
         return a
+    
+    def set_name(self, name: str):
+        self.name = name
     
     #Überladen
     def to_string(self):

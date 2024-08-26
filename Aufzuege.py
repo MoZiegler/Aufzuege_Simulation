@@ -1,4 +1,5 @@
 import random
+from collections import Counter
 import Personen
 #import Stockwerke
 from config import *
@@ -36,32 +37,45 @@ class Aufzug():
     #nachher mit strategie, hier random:
     def selfspawn(self):
         pass
-
+    
+    # Tür schließen 
     def closeDoor(self):
         self.tuer_breite = max(0, self.tuer_breite - self.tuergeschwindigkeit)
         if abs(0 - self.tuer_breite) <= 0.001:
             self.tuer_offen = False
         return
 
+    # Tür öffnen
     def openDoor(self):
         self.tuer_breite = min(self.max_tuer_breite, self.tuer_breite + self.tuergeschwindigkeit)
         if abs(self.max_tuer_breite - self.tuer_breite) <= 0.00001:
             self.tuer_offen = True
         return
 
+    # Versuche, alle wartenden Personen aufzunehmen:
     def personenaufnehmen(self, stockwerk):
         for i, p in enumerate(stockwerk.personenliste):
-            if p.wartet:
+            # Personen aufnehmen, solange Kapazität nicht überschritten:
+            if p.wartet and (self.geladenes_gewicht + p.gewicht <= self.gewichtskapazitaet) and (len(self.personenliste)+1 <= self.personenkapazitaet) :
                 self.personenliste.append(stockwerk.personenliste.pop(i))
-                p.wartet = False
-        pass
+                self.geladenes_gewicht = self.geladenes_gewicht + p.gewicht
+                #p.wartet = False # remove?
+            else:
+                break
+            # ohne Kapazitätsgrenze:
+            """if p.wartet :
+                self.personenliste.append(stockwerk.personenliste.pop(i))
+                p.wartet = False # remove?
+            else:
+                break"""
+            
+        return
 
+    # 
     def personenrauslassen(self, stockwerk):
         for i, p in enumerate(self.personenliste):
             if p.zielstockwerk == stockwerk.index:
-                #p.despawn_normal()
-                p.wartet = False
-                p.startstockwerk = p.zielstockwerk
+                p.despawn_normal()
                 stockwerk.personenliste.append(self.personenliste.pop(i))
 
     def move(self):
@@ -87,7 +101,7 @@ class Aufzug():
 
     
     def enterTargetFloor(self, index, freieAufzugsliste: list, stockwerkliste: list):
-        print(self.stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index, self.y_pos, stockwerkliste[self.zielstockwerk].index* STOCKWERKHOEHE)
+        #print(self.stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index, self.y_pos, stockwerkliste[self.zielstockwerk].index* STOCKWERKHOEHE)
         self.stockwerk = self.zielstockwerk
         self.y_pos = stockwerkliste[self.zielstockwerk].index * STOCKWERKHOEHE
         stockwerkliste[self.zielstockwerk].aufzugliste.append(freieAufzugsliste.pop(index))
@@ -110,14 +124,17 @@ class Aufzug():
         if self.strategie == 'demokratisch':
             votes = [p.zielstockwerk for p in self.personenliste]
             # https://stackoverflow.com/questions/1518522/find-the-most-common-element-in-a-list
-            self.zielstockwerk = max(set(votes), key=votes.count)
+            #self.zielstockwerk = max(set(votes), key=votes.count)
+            c = Counter(votes)
+            self.zielstockwerk = c.most_common(1)[0][0]
 
+        # versus snap:
         if self.zielstockwerk < startstockwerk:
             self.aufwaerts = False
         if self.zielstockwerk > startstockwerk:
             self.aufwaerts = True
     
-    # maybe:
+    # Sind wir am Ziel angekommen?:
     def checkFloor(self) -> bool:
         if abs(self.y_pos - (self.zielstockwerk * STOCKWERKHOEHE)) <= 0.00001:
             return True

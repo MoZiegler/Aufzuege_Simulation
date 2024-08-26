@@ -2,6 +2,8 @@ import random
 import time
 import Statistik
 
+from config import *
+
 class Person():
     def __init__(self, stat: Statistik.Statistik, startstockwerk=0, stockwerkezahl=2) -> None:
         self.startstockwerk = startstockwerk
@@ -23,17 +25,30 @@ class Person():
         """print(type(self.stat))
         self.stat.increment_gesamt()"""
 
-    def despawn_normal(self, stat: Statistik.Statistik):
-        pass
+    def despawn_normal(self):
+        self.wartet = False
+        self.startstockwerk = self.zielstockwerk
+        self.stat.increment_befoerdert()
+        dauer = time.time() - self.startzeit
+        self.stat.append_dauer(dauer)
+        return
 
-    def despawn_genervt(self, stat: Statistik.Statistik):
+    def despawn_genervt(self):
+        self.wartet = False
+        self.stat.increment_genervt()
         pass
 
     def aufzugrufknopf_druecken(self):
         pass
 
     def stockwerktaste_betaetigen(self):
-        pass
+        return self.zielstockwerk
+    
+    def fade(self):
+        speed = 20
+        c = (max(0, (self.color[0] - speed/FPS)), max(0, (self.color[1] - speed/FPS)), max(0, (self.color[2] - speed/FPS)))
+        #print(self.color, "->", c)
+        self.color = c
 
     def __repr__(self) -> str:
         return str("Farbe: "+str(self.color)+", Gewicht: "+str(self.gewicht))

@@ -20,6 +20,8 @@ class Controller():
         #stockwerke spawnen:
         for i in range(STOCKWERKE):
             s = Stockwerke.Stockwerk(stat=self.stat, index=i)
+            if i == 0:
+                s.set_name('EG')
             self.Stockwerke.append(s)
         #Aufzüge im EG spawnen
         for i in range(AUFZUEGE):
@@ -57,7 +59,7 @@ class Controller():
                     pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     self.Personen.append(pi)
                 
-                #Wenn Aufzüge nicht in stockwerk:
+                #Aufzüge, die nicht an Stockwerk angedockt sind:
                 for i, a in enumerate(self.FreieAufzuege):
                     if a.tuer_offen:
                         a.closeDoor()
@@ -67,8 +69,10 @@ class Controller():
                             a.enterTargetFloor(i, self.FreieAufzuege, self.Stockwerke)
                         a.move()
 
-                #Wenn Aufzüge in Stockwerk:
+                #Stockwerke mit angedockten Aufzügen und wartenden Personen:
+                now = time.time()
                 for i, s in enumerate(self.Stockwerke):
+                    
                     for j, a in enumerate(s.aufzugliste):
                         if not a.tuer_offen:
                             a.openDoor()
@@ -80,7 +84,16 @@ class Controller():
                             a.chooseTarget(startstockwerk=i, stockwerkliste=[s for s in range(STOCKWERKE)])
                             # Aufzug aus dem Stockwerk nehmen:
                             self.FreieAufzuege.append(a.exitFloor(j, s))
-                
+                    
+                    for p in s.personenliste:
+                        if p.wartet and now > p.genervtzeit:
+                            p.despawn_genervt()
+
+
+                # abgefertigete (despawnte) Personen:
+                for p in self.Personen:
+                    if not p.wartet:
+                        p.fade()
                 
                             
 

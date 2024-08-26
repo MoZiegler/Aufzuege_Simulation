@@ -2,7 +2,7 @@ STOCKWERKE = 3
 AUFZUEGE = 4
 LAUFZEIT = 1200 # Frames
 FPS = 30 # Frames Per Second
-STRATEGIE = 'self.zielstockwerk < startstockwerk:' #'alle' # 'random' #
+STRATEGIE = 'demokratisch' #'alle' # 'random' #
 
 # Farben
 WHITE = (255, 255, 255)

@@ -1,5 +1,7 @@
 import random
 from collections import Counter
+from statistics import mode
+
 import Personen
 #import Stockwerke
 from config import *
@@ -104,12 +106,7 @@ class Aufzug():
         #print(self.stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index, self.y_pos, stockwerkliste[self.zielstockwerk].index* STOCKWERKHOEHE)
         self.stockwerk = self.zielstockwerk
         self.y_pos = stockwerkliste[self.zielstockwerk].index * STOCKWERKHOEHE
-        stockwerkliste[self.zielstockwerk].aufzugliste.append(freieAufzugsliste.pop(index))
-        """self.stockwerk = None
-        return stockwerk.aufzugliste.pop(index)"""
-        return
-
-    def chooseTarget(self, startstockwerk: int, stockwerkliste):
+        stockwerkliste[self.zieself.personenlistetstockwerk: int, stockwerkliste):
         if self.strategie == 'random':
             self.zielstockwerk = random.choice([i for i in stockwerkliste if i != startstockwerk])
         if self.strategie == 'alle':
@@ -124,9 +121,14 @@ class Aufzug():
         if self.strategie == 'demokratisch':
             votes = [p.zielstockwerk for p in self.personenliste]
             # https://stackoverflow.com/questions/1518522/find-the-most-common-element-in-a-list
-            #self.zielstockwerk = max(set(votes), key=votes.count)
-            c = Counter(votes)
-            self.zielstockwerk = c.most_common(1)[0][0]
+            print(votes)
+            if len(self.personenliste) > 0:
+                self.zielstockwerk = mode(votes)
+            
+            #c = Counter(votes)
+            #c1 = c.most_common(1)
+            #print(c1)
+            #self.zielstockwerk = 3
 
         # versus snap:
         if self.zielstockwerk < startstockwerk:

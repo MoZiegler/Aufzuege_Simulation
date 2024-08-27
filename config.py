@@ -1,5 +1,5 @@
-STOCKWERKE = 5
-AUFZUEGE = 5
+STOCKWERKE = 3
+AUFZUEGE = 4
 LAUFZEIT = 1200 # Frames
 FPS = 30 # Frames Per Second
 STRATEGIE = 'demokratisch' #'alle' # 'random' # 'demokratisch' # 'kommuniziert'
@@ -7,14 +7,16 @@ STRATEGIE = 'demokratisch' #'alle' # 'random' # 'demokratisch' # 'kommuniziert'
 # Farben
 WHITE = (255, 255, 255)
 GRAY = (169, 169, 169)
-BLUE = (0, 0, 255)
 BLACK = (0, 0, 0)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+BLUE = (0, 0, 255)
 
 STOCKWERKHOEHE = 2.5
 STARTZONE = 3
 ENDZONE = 2
 BUFFER = 0.2
-PIXEL_PRO_METER = 50
+PIXEL_PRO_METER = 100
 
 LINIENFARBE = BLUE
 LINIENDICKE = 2

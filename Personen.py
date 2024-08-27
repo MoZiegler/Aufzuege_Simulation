@@ -21,7 +21,7 @@ class Person():
         self.stat = stat
         self.stat.increment_gesamt()
         self.ai = ai
-        self.aufzugrufknopf_druecken()
+        #self.aufzugrufknopf_druecken()
 
     
     def spawn(self):
@@ -45,7 +45,7 @@ class Person():
     # returns floor for the graphics in view.
     def aufzugrufknopf_druecken(self) -> int:
         self.ai.increaseFloor(self.startstockwerk)
-
+        # do more
         return self.startstockwerk
 
     def stockwerktaste_betaetigen(self):

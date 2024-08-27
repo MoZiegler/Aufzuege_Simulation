@@ -80,8 +80,9 @@ class view():
     # Nach einer halben sekunde wieder abschalten
     def signal_off(self, now):
         for (i, t) in self.rufknopfbetaetigungsliste:
-            if now - startzeit >= 0.5:
-                self.rufknopfbetaetigungsliste[index] = (False, 0)
+            print(now, t)
+            if now - t >= 1:
+                self.rufknopfbetaetigungsliste[i] = (False, 0)
 
 
     def draw(self):
@@ -104,9 +105,15 @@ class view():
         pygame.draw.line(self.screen, LINIENFARBE, (self.aufzuegerechtsgrenze, roof_height), (self.aufzuegerechtsgrenze, ground_height), LINIENDICKE)
 
         # Signal einzeichnen:
-        x = (STARTZONE-BUFFER)*PIXEL_PRO_METER
+        x = (STARTZONE-BUFFER*2)*PIXEL_PRO_METER
         for i in range(len(self.stockwerkhoehen)):
-            pygame.draw.rect(self.screen, BLACK, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER, BUFFER*0.5*PIXEL_PRO_METER, BUFFER*PIXEL_PRO_METER), 2)
+            pygame.draw.rect(self.screen, BLACK, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER, BUFFER*PIXEL_PRO_METER, BUFFER*2*PIXEL_PRO_METER), 2)
+            #self.rufknopfbetaetigungsliste
+            if self.rufknopfbetaetigungsliste[i][0]:
+                pygame.draw.circle(self.screen, GREEN, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER), BUFFER*0.5*PIXEL_PRO_METER)
+            else:
+                pygame.draw.circle(self.screen, RED, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER), BUFFER*0.5*PIXEL_PRO_METER)
+        print(self.rufknopfbetaetigungsliste)
 
         # Schilder:
         x = (STARTZONE/2)*PIXEL_PRO_METER

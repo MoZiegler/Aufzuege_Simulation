@@ -16,35 +16,42 @@ class Controller():
         self.Aufzuege = []
         self.FreieAufzuege = []
         self.Personen = []
+        self.now = time.time()
         self.stat = Statistik.Statistik()
         self.ai = AufzuegeAI.AufzugAI(STOCKWERKE) # AufzuegeAI.AufzugAI(STOCKWERKE)
+        
 
         #stockwerke spawnen:
         for i in range(STOCKWERKE):
             s = Stockwerke.Stockwerk(ai=self.ai, stat=self.stat, index=i)
             if i == EG:
                 s.set_name('EG')
+            else:
+                s.set_name(str(i-EG))
             self.Stockwerke.append(s)
-        #kellergeschosse benennen:
+        # kellergeschosse benennen:
         for i in [i for i in range(STOCKWERKE) if i<EG]:
-            self.Stockwerke[i].set_name('K')
-            
+            self.Stockwerke[i].set_name('K'+str((EG-i)))
+
         #Aufzüge im EG spawnen
         for i in range(AUFZUEGE):
             a = None
             #a= self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
             if i != 0:
-                a = self.Stockwerke[0].spawnKleinerAufzug(x_rang=i, stockwerkindex=0)
+                a = self.Stockwerke[EG].spawnKleinerAufzug(x_rang=i, stockwerkindex=EG)
             else:
-                a = self.Stockwerke[0].spawnGrosserAufzug(x_rang=i, stockwerkindex=0)
+                a = self.Stockwerke[EG].spawnGrosserAufzug(x_rang=i, stockwerkindex=EG)
             self.Aufzuege.append(a)
-        #Eine Person pro Stockwerk spawnen
-        for i in range(STOCKWERKE):
-            p = self.Stockwerke[i].spawnPerson(stockwerkezahl=STOCKWERKE)
-            self.Personen.append(p)
 
         # initialisiere die View:
         self.view = View.view(stockwerkliste=self.Stockwerke, aufzugliste=self.Aufzuege, personenliste=self.Personen)
+        
+        #Eine Person pro Stockwerk spawnen
+        for i in range(STOCKWERKE):
+            p = self.Stockwerke[i].spawnPerson(stockwerkezahl=STOCKWERKE)
+            iv = p.aufzugrufknopf_druecken()
+            self.view.signal_on(index=iv, startzeit=self.now)
+            self.Personen.append(p)
 
     def to_sting(self) -> str:
         s = ''
@@ -57,18 +64,24 @@ class Controller():
 
     def one_sec_loop(self, laufzeit):
             for frame in range(laufzeit):
-                #print(sec)
+                self.now = time.time()
+                print(self.now)
+                #print(frame)
                 
                 #alle 1 sekunden, Personen zufällig spawnen:
                 if frame % (FPS) == 0:
                     i = random.choice([i for i in range(STOCKWERKE)])
-                    pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
-                    self.Personen.append(pi)
+                    p = self.Stockwerke[i].spawnPerson(STOCKWERKE)
+                    iv = p.aufzugrufknopf_druecken()
+                    self.view.signal_on(index=iv, startzeit=self.now)
+                    self.Personen.append(p)
                 #alle 2 sekunden, im 'EG' noch mehr Personen spawnen:
                 if frame % (1.5*FPS) == 0:
                     for i in [s.index for s in self.Stockwerke if s.name =='EG']:
-                        pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
-                        self.Personen.append(pi)
+                        p = self.Stockwerke[i].spawnPerson(STOCKWERKE)
+                        iv = p.aufzugrufknopf_druecken()
+                        self.view.signal_on(index=iv, startzeit=self.now)
+                        self.Personen.append(p)
                 
                 #Aufzüge, die nicht an Stockwerk angedockt sind:
                 for i, a in enumerate(self.FreieAufzuege):
@@ -81,7 +94,6 @@ class Controller():
                         a.move()
 
                 #Stockwerke mit angedockten Aufzügen und wartenden Personen:
-                now = time.time()
                 for i, s in enumerate(self.Stockwerke):
 
                     # angedockte Aufzüge im Stockwerk:
@@ -102,9 +114,10 @@ class Controller():
                     # wartende Personen im Stockwerk:
                     for p in s.personenliste:
                         # nach 10 sec warten alle 2 sekunden die Taste betätigen.
-                        if p.wartet and (now > p.startzeit+10) and (now - p.startzeit)%(FPS*2)==0:
-                            p.aufzugrufknopf_druecken()
-                        if p.wartet and now > p.genervtzeit:
+                        if p.wartet and (self.now > p.startzeit+10) and (self.now - p.startzeit)%(FPS*2)==0:
+                            iv = p.aufzugrufknopf_druecken()
+                            self.view.signal_on(iv, self.now)
+                        if p.wartet and self.now > p.genervtzeit:
                             p.despawn_genervt()
 
 
@@ -116,6 +129,7 @@ class Controller():
                             
 
                 self.view.draw()
+                self.view.signal_off(now=self.now)
                 time.sleep(1/FPS)
             
             self.view.quit()
@@ -127,4 +141,4 @@ class Controller():
 if __name__ == "__main__":
     c = Controller()
     c.one_sec_loop(laufzeit=LAUFZEIT)
-    print(c.to_sting())
+    #print(c.to_sting())

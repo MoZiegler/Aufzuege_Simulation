@@ -28,7 +28,7 @@ class Aufzug():
         self.tuergeschwindigkeit= 0.5/FPS #sec
         self.personenliste = []
         self.x_rang = index
-        self.y_pos = 0
+        self.y_pos = stockwerk*STOCKWERKHOEHE
         self.stockwerk = stockwerk
         self.zielstockwerk = 0
         self.strategie = STRATEGIE
@@ -201,4 +201,4 @@ if __name__ == "__main__":
     B = kleinerAufzug(ai)
     C = grosserAufzug(ai)
     print(A.gewichtskapazitaet, B.gewichtskapazitaet, C.gewichtskapazitaet)
-    print(A.to_string())
+    #print(A.to_string())

@@ -95,20 +95,23 @@ class Person:
         self.exiting = False
         self.target_floor = random.choice([i for i in range(4) if i != floor])
         self.elevator = None  # Der Aufzug, den die Person nimmt
-        self.waiting_time = random.randint(3000, 6000)  # Zufällige Wartezeit in Millisekunde
+        self.waiting_time = random.randint(3000,6000)  # Zufällige Wartezeit in Millisekunde
         self.spawn_time = pygame.time.get_ticks()
 
     def draw(self):
-        if self.waiting or self.in_elevator or self.exiting:
+        if self.waiting or self.in_elevator or self.exiting: 
             pygame.draw.circle(screen, self.color, (self.x, self.y), self.radius)
 
     def leave_if_wait_too_long(self):
-        if self.waiting and (pygame.time.get_ticks() - self.spawn_time )> self.waiting_time: 
-            self.x -= 2  # Bewege die Person nach links
-            if self.x < -self.radius:  # Wenn die Person aus dem Bildschirm raus ist
-                self.waiting = False  # Person verschwindet
+    # Check if the person is still waiting and the wait time has expired
+        if self.waiting and pygame.time.get_ticks() - self.spawn_time > self.waiting_time:
+            # Move the person to the left
+            self.x -= 2
+            # Check if the person has left the screen
+            if self.x < -self.radius:
+                self.waiting = False  # Stop processing this person
                 global lost_person_count
-                lost_person_count += 1  # Zähler für die genervten Personen
+                lost_person_count += 1  # Adjust the counter
 
     def move_to_elevator(self, elevator):
         if self.waiting and elevator.y == self.y - 25 and elevator.wait_time > 0 and elevator.door_width == elevator.max_door_width:
@@ -138,7 +141,7 @@ class Person:
                 self.exiting = False
 
 # Initialisiere Aufzüge
-elevators = [Elevator(150), Elevator(275), Elevator(400)]
+elevators = [Elevator(150), Elevator(260), Elevator(400)]
 
 # Liste für Personen
 persons = []
@@ -146,6 +149,7 @@ persons = []
 #Zählvariablen
 spawned_person_count = 0
 transported_person_count = 0
+lost_person_count = 0
 
 # Spielschleife
 clock = pygame.time.Clock()
@@ -175,12 +179,15 @@ while running:
 
     # Personen zeichnen und bewegen
     for person in persons:
-        for elevator in elevators:
-            person.move_to_elevator(elevator)
+        person.leave_if_wait_too_long()  # Ensure this is called first
+        if person.waiting:  # Only move towards elevator if still waiting
+            for elevator in elevators:
+                person.move_to_elevator(elevator)
         person.ride_elevator()
         person.exit_elevator()
         person.walk_out()
         person.draw()
+
 
     # Stockwerke zeichnen
     for floor in FLOORS:
@@ -197,6 +204,7 @@ while running:
    # Ausgabe der Ergebnisse am Ende der Simulation
 print(spawned_person_count)
 print(transported_person_count)
+print(lost_person_count)
 
 pygame.quit()
 sys.exit()

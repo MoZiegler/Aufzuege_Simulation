@@ -81,6 +81,7 @@ class Elevator:
     def remove_occupants(self):
         self.occupants = [person for person in self.occupants if person.exiting == False]
 
+
 # Personklasse
 class Person:
     def __init__(self, floor):
@@ -94,7 +95,7 @@ class Person:
         self.exiting = False
         self.target_floor = random.choice([i for i in range(4) if i != floor])
         self.elevator = None  # Der Aufzug, den die Person nimmt
-        self.waiting_time = random.randint(100, 300)  # Zufällige Wartezeit in Millisekunde
+        self.waiting_time = random.randint(3000, 6000)  # Zufällige Wartezeit in Millisekunde
         self.spawn_time = pygame.time.get_ticks()
 
     def draw(self):
@@ -103,12 +104,11 @@ class Person:
 
     def leave_if_wait_too_long(self):
         if self.waiting and (pygame.time.get_ticks() - self.spawn_time )> self.waiting_time: 
-            print(55555)
             self.x -= 2  # Bewege die Person nach links
             if self.x < -self.radius:  # Wenn die Person aus dem Bildschirm raus ist
                 self.waiting = False  # Person verschwindet
-                global spawned_person_count
-                spawned_person_count -= 1  # Reduziere die gespawnte Personenzahl, da sie weggeht
+                global lost_person_count
+                lost_person_count += 1  # Zähler für die genervten Personen
 
     def move_to_elevator(self, elevator):
         if self.waiting and elevator.y == self.y - 25 and elevator.wait_time > 0 and elevator.door_width == elevator.max_door_width:

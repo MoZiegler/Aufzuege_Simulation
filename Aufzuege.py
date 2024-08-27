@@ -3,7 +3,8 @@ from collections import Counter
 from statistics import mode
 
 import Personen
-#import Stockwerke
+import AufzuegeAI
+
 from config import *
 
 class Aufzug():
@@ -18,7 +19,7 @@ class Aufzug():
     strategie = 'random'"""
 
 
-    def __init__(self, index=0, stockwerk=0) -> None:
+    def __init__(self, ai: AufzuegeAI.AufzugAI, index=0, stockwerk=0) -> None:
         self.gewichtskapazitaet = 1000 #kg
         self.personenkapazitaet = 10 #anzahl
         self.geladenes_gewicht = 0
@@ -35,6 +36,7 @@ class Aufzug():
         self.tuer_offen = False
         self.tuer_breite = 0  # Initiale Türbreite (geschlossen)
         self.max_tuer_breite = self.breite / 2
+        self.ai = ai
 
     #nachher mit strategie, hier random:
     def selfspawn(self):
@@ -61,25 +63,23 @@ class Aufzug():
             if p.wartet and (self.geladenes_gewicht + p.gewicht <= self.gewichtskapazitaet) and (len(self.personenliste)+1 <= self.personenkapazitaet) :
                 self.personenliste.append(stockwerk.personenliste.pop(i))
                 self.geladenes_gewicht = self.geladenes_gewicht + p.gewicht
-                #p.wartet = False # remove?
-            else:
-                break
             # ohne Kapazitätsgrenze:
             """if p.wartet :
                 self.personenliste.append(stockwerk.personenliste.pop(i))
                 p.wartet = False # remove?
-            else:
-                break"""
+            """
             
         return
 
-    # 
+    # Die Personen, die am Zielstockwerk angekommen sind, steigen aus:
     def personenrauslassen(self, stockwerk):
         for i, p in enumerate(self.personenliste):
             if p.zielstockwerk == stockwerk.index:
                 p.despawn_normal()
+                self.geladenes_gewicht = self.geladenes_gewicht - p.gewicht
                 stockwerk.personenliste.append(self.personenliste.pop(i))
 
+    # Aufzug mit h = h + v bewegen. [h]=meter, [v]=meter/s, h-Achse nach oben, un die View wird umgeformt auf den Startpunkt (0,0) oben-links im canvas.
     def move(self):
         if self.aufwaerts:
             if self.y_pos + self.geschwindigkeit > self.zielstockwerk * STOCKWERKHOEHE:
@@ -96,19 +96,29 @@ class Aufzug():
             if self.y_pos - self.geschwindigkeit < 0:
                 self.aufwaerts = True
         pass
-
+    
+    # Der Aufzug dockt von einem Stockwerk ab:
     def exitFloor(self, index: int, stockwerk):
         self.stockwerk = None
         return stockwerk.aufzugliste.pop(index)
 
-    
+    # Der Aufzug dockt an ein Stockwerk an:
     def enterTargetFloor(self, index, freieAufzugsliste: list, stockwerkliste: list):
         #print(self.stockwerk, self.zielstockwerk, stockwerkliste[self.zielstockwerk].index, self.y_pos, stockwerkliste[self.zielstockwerk].index* STOCKWERKHOEHE)
         self.stockwerk = self.zielstockwerk
         self.y_pos = stockwerkliste[self.zielstockwerk].index * STOCKWERKHOEHE
-        stockwerkliste[self.zieself.personenlistetstockwerk: int, stockwerkliste):
+        stockwerkliste[self.zielstockwerk].aufzugliste.append(freieAufzugsliste.pop(index))
+        """self.stockwerk = None
+        return stockwerk.aufzugliste.pop(index)"""
+
+    # Neues Zielstockwerk auswählen (für angedockte Aufzüge, die beladen wurden und die Tür geschlossen haben):
+    def chooseTarget(self, startstockwerk: int, stockwerkliste):
+        
+        #Zufälliges Stockwerk:
         if self.strategie == 'random':
             self.zielstockwerk = random.choice([i for i in stockwerkliste if i != startstockwerk])
+        
+        #Alle Stockwerke nachbarweise anfahren:
         if self.strategie == 'alle':
             """if startstockwerk == stockwerkliste[0]:
                 self.aufwaerts = True
@@ -118,17 +128,31 @@ class Aufzug():
                 self.zielstockwerk = startstockwerk + 1
             if not self.aufwaerts and startstockwerk > stockwerkliste[0]:
                 self.zielstockwerk = startstockwerk - 1
+        
+        #Die Passagiere stimmen üpber das Ziel ab, falls es keine Passagiere gibt, fährt der Aufzug zum nächstdringlichen Stockwerk
         if self.strategie == 'demokratisch':
+            votes = [p.zielstockwerk for p in self.personenliste]
+            # https://stackoverflow.com/questions/1518522/find-the-most-common-element-in-a-list
+            if len(self.personenliste) > 0:
+                self.zielstockwerk = mode(votes)
+            else:
+                # Bestimme Ziel aus der Prui
+                self.zielstockwerk = self.ai.get_first()
+            #print(votes, self.zielstockwerk)
+            #c = Counter(votes)
+            #c1 = c.most_common(1)
+            #print(c1)
+            #self.zielstockwerk = 3
+
+        if self.strategie == 'kommuniziert':
             votes = [p.zielstockwerk for p in self.personenliste]
             # https://stackoverflow.com/questions/1518522/find-the-most-common-element-in-a-list
             print(votes)
             if len(self.personenliste) > 0:
                 self.zielstockwerk = mode(votes)
+            else:
+                self.zielstockwerk = ai.get_first()
             
-            #c = Counter(votes)
-            #c1 = c.most_common(1)
-            #print(c1)
-            #self.zielstockwerk = 3
 
         # versus snap:
         if self.zielstockwerk < startstockwerk:
@@ -152,8 +176,8 @@ class Aufzug():
 
 
 class kleinerAufzug(Aufzug):
-    def __init__(self, index=0, stockwerk=0) -> None:
-        super().__init__(index, stockwerk)
+    def __init__(self, ai, index=0, stockwerk=0) -> None:
+        super().__init__(ai, index, stockwerk)
         self.gewichtskapazitaet = 1125 #kg
         self.personenkapazitaet = 15 #anzahl
         self.breite = 1.5 #meter
@@ -162,8 +186,8 @@ class kleinerAufzug(Aufzug):
         self.max_tuer_breite = self.breite / 2
 
 class grosserAufzug(Aufzug):
-    def __init__(self, index=0, stockwerk=0) -> None:
-        super().__init__(index, stockwerk)
+    def __init__(self, ai, index=0, stockwerk=0) -> None:
+        super().__init__(ai, index, stockwerk)
         self.gewichtskapazitaet = 2550 #kg
         self.personenkapazitaet = 34 #anzahl
         self.breite = 2.0 #meter
@@ -172,8 +196,9 @@ class grosserAufzug(Aufzug):
         self.max_tuer_breite = self.breite / 2
 
 if __name__ == "__main__":
-    A = Aufzug()
-    B = kleinerAufzug()
-    C = grosserAufzug()
+    ai = AufzuegeAI.AufzugAI()
+    A = Aufzug(ai)
+    B = kleinerAufzug(ai)
+    C = grosserAufzug(ai)
     print(A.gewichtskapazitaet, B.gewichtskapazitaet, C.gewichtskapazitaet)
     print(A.to_string())

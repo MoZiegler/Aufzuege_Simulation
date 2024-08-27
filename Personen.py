@@ -1,11 +1,12 @@
 import random
 import time
 import Statistik
+import AufzuegeAI
 
 from config import *
 
 class Person():
-    def __init__(self, stat: Statistik.Statistik, startstockwerk=0, stockwerkezahl=2) -> None:
+    def __init__(self, ai: AufzuegeAI.AufzugAI, stat: Statistik.Statistik, startstockwerk=0, stockwerkezahl=2) -> None:
         self.startstockwerk = startstockwerk
         # random integer w/o startstockwerk: 
         # https://stackoverflow.com/questions/42999093/generate-random-number-in-range-excluding-some-numbers
@@ -14,11 +15,14 @@ class Person():
         self.stehposition = random.uniform(a=-0.5, b=0.5)
         self.startzeit = time.time()
         self.endzeit = None
-        self.genervtzeit = self.startzeit + random.randint(10,20)
+        self.genervtzeit = self.startzeit + random.randint(20,30)
         self.color = (random.randint(0,255), random.randint(0,255), random.randint(0,255))
         self.wartet = True
         self.stat = stat
         self.stat.increment_gesamt()
+        self.ai = ai
+        self.aufzugrufknopf_druecken()
+
     
     def spawn(self):
         pass
@@ -36,10 +40,13 @@ class Person():
     def despawn_genervt(self):
         self.wartet = False
         self.stat.increment_genervt()
-        pass
+        return
 
-    def aufzugrufknopf_druecken(self):
-        pass
+    # returns floor for the graphics in view.
+    def aufzugrufknopf_druecken(self) -> int:
+        self.ai.increaseFloor(self.startstockwerk)
+
+        return self.startstockwerk
 
     def stockwerktaste_betaetigen(self):
         return self.zielstockwerk
@@ -49,9 +56,10 @@ class Person():
         c = (max(0, (self.color[0] - speed/FPS)), max(0, (self.color[1] - speed/FPS)), max(0, (self.color[2] - speed/FPS)))
         #print(self.color, "->", c)
         self.color = c
+        return
 
-    def __repr__(self) -> str:
-        return str("Farbe: "+str(self.color)+", Gewicht: "+str(self.gewicht))
+    """def __repr__(self) -> str:
+        return str("Farbe: "+str(self.color)+", Gewicht: "+str(self.gewicht))"""
 
 if __name__ == "__main__":
     stat = Statistik.Statistik()

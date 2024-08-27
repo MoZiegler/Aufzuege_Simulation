@@ -1,35 +1,37 @@
 import Aufzuege
 import Personen
 import Statistik
+import AufzuegeAI
 
 class Stockwerk():
-    def __init__(self, stat: Statistik.Statistik, index=0) -> None:
+    def __init__(self, ai: AufzuegeAI.AufzugAI, stat: Statistik.Statistik, index=0) -> None:
         self.index = index #index bzw. y postition 
         self.personenliste = [] 
         self.aufzugliste = []
         self.name = str(index) # EG, 1, 2, ...
         self.stat = stat
+        self.ai = ai
 
     def selbstspawn(self):
         pass
 
     def spawnPerson(self, stockwerkezahl)-> Personen.Person:
-        p = Personen.Person(stat=self.stat, startstockwerk=self.index, stockwerkezahl=stockwerkezahl)
+        p = Personen.Person(ai=self.ai, stat=self.stat, startstockwerk=self.index, stockwerkezahl=stockwerkezahl)
         self.personenliste.append(p)
         return p
 
     def spawnAufzug(self, x_rang, stockwerkindex) -> Aufzuege.Aufzug:
-        a = Aufzuege.Aufzug(x_rang, stockwerkindex)
+        a = Aufzuege.Aufzug(ai=self.ai, index=x_rang, stockwerk=stockwerkindex)
         self.aufzugliste.append(a)
         return a
     
     def spawnKleinerAufzug(self, x_rang, stockwerkindex) -> Aufzuege.kleinerAufzug:
-        a = Aufzuege.kleinerAufzug(x_rang, stockwerkindex)
+        a = Aufzuege.kleinerAufzug(ai=self.ai, index=x_rang, stockwerk=stockwerkindex)
         self.aufzugliste.append(a)
         return a
     
     def spawnGrosserAufzug(self, x_rang, stockwerkindex) -> Aufzuege.grosserAufzug:
-        a = Aufzuege.grosserAufzug(x_rang, stockwerkindex)
+        a = Aufzuege.grosserAufzug(ai=self.ai, index=x_rang, stockwerk=stockwerkindex)
         self.aufzugliste.append(a)
         return a
     
@@ -42,5 +44,6 @@ class Stockwerk():
     
 if __name__ == "__main__":
     stat = Statistik.Statistik()
-    s = Stockwerk(stat)
+    ai = AufzuegeAI.AufzugAI
+    s = Stockwerk(ai, stat)
     print(s.to_string())

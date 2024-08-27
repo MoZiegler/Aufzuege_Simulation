@@ -6,6 +6,7 @@ import Aufzuege
 import Personen
 import Statistik
 import View
+import AufzuegeAI
 
 from config import *
 
@@ -16,13 +17,18 @@ class Controller():
         self.FreieAufzuege = []
         self.Personen = []
         self.stat = Statistik.Statistik()
+        self.ai = AufzuegeAI.AufzugAI(STOCKWERKE) # AufzuegeAI.AufzugAI(STOCKWERKE)
 
         #stockwerke spawnen:
         for i in range(STOCKWERKE):
-            s = Stockwerke.Stockwerk(stat=self.stat, index=i)
-            if i == 0:
+            s = Stockwerke.Stockwerk(ai=self.ai, stat=self.stat, index=i)
+            if i == EG:
                 s.set_name('EG')
             self.Stockwerke.append(s)
+        #kellergeschosse benennen:
+        for i in [i for i in range(STOCKWERKE) if i<EG]:
+            self.Stockwerke[i].set_name('K')
+            
         #Aufzüge im EG spawnen
         for i in range(AUFZUEGE):
             a = None
@@ -58,6 +64,11 @@ class Controller():
                     i = random.choice([i for i in range(STOCKWERKE)])
                     pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     self.Personen.append(pi)
+                #alle 2 sekunden, im 'EG' noch mehr Personen spawnen:
+                if frame % (1.5*FPS) == 0:
+                    for i in [s.index for s in self.Stockwerke if s.name =='EG']:
+                        pi = self.Stockwerke[i].spawnPerson(STOCKWERKE)
+                        self.Personen.append(pi)
                 
                 #Aufzüge, die nicht an Stockwerk angedockt sind:
                 for i, a in enumerate(self.FreieAufzuege):
@@ -72,7 +83,8 @@ class Controller():
                 #Stockwerke mit angedockten Aufzügen und wartenden Personen:
                 now = time.time()
                 for i, s in enumerate(self.Stockwerke):
-                    
+
+                    # angedockte Aufzüge im Stockwerk:
                     for j, a in enumerate(s.aufzugliste):
                         if not a.tuer_offen:
                             a.openDoor()
@@ -80,12 +92,18 @@ class Controller():
                             if len(a.personenliste) > 0:
                                 a.personenrauslassen(s)
                             a.personenaufnehmen(s)
+                            # Die Priorität dieses Stockwerks senken
+                            self.ai.clearFloor(i)
                             # Neues Zielstockwerk für den Aufzug bestimmen:
                             a.chooseTarget(startstockwerk=i, stockwerkliste=[s for s in range(STOCKWERKE)])
                             # Aufzug aus dem Stockwerk nehmen:
                             self.FreieAufzuege.append(a.exitFloor(j, s))
                     
+                    # wartende Personen im Stockwerk:
                     for p in s.personenliste:
+                        # nach 10 sec warten alle 2 sekunden die Taste betätigen.
+                        if p.wartet and (now > p.startzeit+10) and (now - p.startzeit)%(FPS*2)==0:
+                            p.aufzugrufknopf_druecken()
                         if p.wartet and now > p.genervtzeit:
                             p.despawn_genervt()
 

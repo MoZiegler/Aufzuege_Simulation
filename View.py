@@ -42,6 +42,11 @@ class view():
         #print("gesamthöhe:",self.hoehe,"höhen:",self.stockwerkhoehen)
         #print("gesamtbreite:",self.breite,"aufzug-x-position:",self.aufzuglinkspositionen,"rechte grenze:",self.aufzuegerechtsgrenze)
 
+        self.rufknopfbetaetigungsliste = [(False, 0) for i in range(STOCKWERKE)]
+
+        self.fontsize = round(32*(PIXEL_PRO_METER/100))
+        self.font = pygame.font.Font('freesansbold.ttf', self.fontsize)
+
     def berechne_Breite(self):
         w = STARTZONE*PIXEL_PRO_METER
         for a in self.aufzugliste:
@@ -67,6 +72,17 @@ class view():
     # nicht im bulk stehen:
     def drawPerson2():
         pass
+    
+    # Aufzugrufbetätigungssignal an:
+    def signal_on(self, index: int, startzeit):
+        self.rufknopfbetaetigungsliste[index] = (True, startzeit)
+
+    # Nach einer halben sekunde wieder abschalten
+    def signal_off(self, now):
+        for (i, t) in self.rufknopfbetaetigungsliste:
+            if now - startzeit >= 0.5:
+                self.rufknopfbetaetigungsliste[index] = (False, 0)
+
 
     def draw(self):
         self.screen.fill(WHITE)
@@ -87,6 +103,20 @@ class view():
             pygame.draw.line(self.screen, LINIENFARBE, (aufzug, roof_height), (aufzug, ground_height), LINIENDICKE)
         pygame.draw.line(self.screen, LINIENFARBE, (self.aufzuegerechtsgrenze, roof_height), (self.aufzuegerechtsgrenze, ground_height), LINIENDICKE)
 
+        # Signal einzeichnen:
+        x = (STARTZONE-BUFFER)*PIXEL_PRO_METER
+        for i in range(len(self.stockwerkhoehen)):
+            pygame.draw.rect(self.screen, BLACK, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER, BUFFER*0.5*PIXEL_PRO_METER, BUFFER*PIXEL_PRO_METER), 2)
+
+        # Schilder:
+        x = (STARTZONE/2)*PIXEL_PRO_METER
+        for i in range(len(self.stockwerkhoehen)):
+            text = self.font.render(self.stockwerkliste[i].name, True, BLACK, WHITE)
+            textRect = text.get_rect()
+            y = self.stockwerkhoehen[i]-2.2*PIXEL_PRO_METER
+            textRect.center = (x, y)
+            self.screen.blit(text, textRect)
+        
         # Stockwerke zeichnen mit Reisenden:
         for i, s in enumerate(self.stockwerkliste):
             for j, p in enumerate(s.personenliste):

@@ -64,6 +64,7 @@ class Aufzug():
             if p.wartet and (self.geladenes_gewicht + p.gewicht <= self.gewichtskapazitaet) and (len(self.personenliste)+1 <= self.personenkapazitaet) :
                 self.personenliste.append(stockwerk.personenliste.pop(i))
                 self.geladenes_gewicht = self.geladenes_gewicht + p.gewicht
+                p.set_aufzug_x(aufzugpos=self.x_real, aufzugbreite=self.breite)
             # ohne Kapazitätsgrenze:
             """if p.wartet :
                 self.personenliste.append(stockwerk.personenliste.pop(i))
@@ -78,8 +79,8 @@ class Aufzug():
     # Die Personen, die am Zielstockwerk angekommen sind, steigen aus:
     def personenrauslassen(self, stockwerk):
         for i, p in enumerate(self.personenliste):
-            p.set_x(self.x_real)
             if p.zielstockwerk == stockwerk.index:
+                p.set_x(aufzugpos=self.x_real, aufzugbreite=self.breite)
                 p.despawn_normal()
                 self.geladenes_gewicht = self.geladenes_gewicht - p.gewicht
                 stockwerk.personenliste.append(self.personenliste.pop(i))

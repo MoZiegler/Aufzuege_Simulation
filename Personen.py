@@ -18,13 +18,15 @@ class Person():
         self.genervtzeit = self.startzeit + random.randint(20,30)
         self.color = (random.randint(0,255), random.randint(0,255), random.randint(0,255))
         self.wartet = True
+        self.genervt = False
         self.stat = stat
         self.stat.increment_gesamt()
         self.ai = ai
         #self.aufzugrufknopf_druecken()
         self.existing = True
-        self.x = STARTZONE/2
-        self.geschwindigkeit = 2 #meter/s
+        self.x = STARTZONE*0.5 + self.stehposition
+        self.aufzug_x = 0
+        self.geschwindigkeit = 2/FPS #meter/s
 
     
     def spawn(self):
@@ -42,6 +44,7 @@ class Person():
 
     def despawn_genervt(self):
         self.wartet = False
+        self.genervt = True
         self.stat.increment_genervt()
         return
 
@@ -64,23 +67,42 @@ class Person():
         self.color = c
         return
     
-    def set_x(self, aufzugpos):
-        self.x = aufzugpos
+    def set_x(self, aufzugpos, aufzugbreite):
+        self.x = (aufzugpos + 0.5*BUFFER)  + self.stehposition # + aufzugbreite/2
 
+    def set_aufzug_x(self, aufzugpos, aufzugbreite):
+        self.aufzug_x = (aufzugpos + 0.5*BUFFER)  + self.stehposition # + aufzugbreite/2
+        
     def walk_out(self, gesamtbreite):
-        if self.x < gesamtbreite:
+        if self.x <= gesamtbreite:
             self.x = self.x + self.geschwindigkeit
         else:
             self.existing = False
+
+    def walk_in(self, aufzugpos, aufzugbreite):
+        self.x = min(self.x + self.geschwindigkeit, self.aufzug_x)
+
+    def walk_away(self):
+        if self.x >= 0:
+            self.x = self.x - self.geschwindigkeit
+        else:
+            self.existing = False
+            
+    def check_aufzugx(self) -> bool:
+        if self.aufzug_x - self.x <= 0.0001:
+            return True
+        else:
+            return False
 
 
     """def __repr__(self) -> str:
         return str("Farbe: "+str(self.color)+", Gewicht: "+str(self.gewicht))"""
 
 if __name__ == "__main__":
+    ai = AufzuegeAI.AufzugAI
     stat = Statistik.Statistik()
-    andre = Person(stat, stockwerkezahl=3)
-    moritz = Person(stat)
+    andre = Person(ai, stat, stockwerkezahl=3)
+    moritz = Person(ai, stat)
     print(andre.startzeit, andre.genervtzeit)
     print(type(andre.startzeit))
     print(andre.zielstockwerk)

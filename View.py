@@ -48,7 +48,7 @@ class view():
         self.font = pygame.font.Font('freesansbold.ttf', self.fontsize)
 
     def get_aufzuglinkspos(self, index: int) -> float:
-        return self.aufzuglinkspositionen[i]/PIXEL_PRO_METER
+        return self.aufzuglinkspositionen[index]/PIXEL_PRO_METER
 
     def berechne_Breite(self):
         w = STARTZONE #*PIXEL_PRO_METER
@@ -58,7 +58,7 @@ class view():
         return w
     
     def drawPerson(self, p: Personen.Person, x, y):
-        x = x + p.stehposition*PIXEL_PRO_METER
+        x = x # p.stehposition*PIXEL_PRO_METER
         fatness = (p.gewicht/75)**2
         #fatness = p.gewicht - 75
         #print(p.gewicht, fatness)
@@ -123,7 +123,7 @@ class view():
                 pygame.draw.circle(self.screen, GRAY, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+BUFFER*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
         #print(self.rufknopfbetaetigungsliste)
 
-        # Schilder:
+        # Stockwerknamensschilder:
         x = (STARTZONE/2)*PIXEL_PRO_METER
         for i in range(len(self.stockwerkhoehen)):
             text = self.font.render(self.stockwerkliste[i].name, True, BLACK, WHITE)
@@ -131,16 +131,6 @@ class view():
             y = self.stockwerkhoehen[i]-2.2*PIXEL_PRO_METER
             textRect.center = (x, y)
             self.screen.blit(text, textRect)
-        
-        # Stockwerke zeichnen mit Reisenden:
-        for i, s in enumerate(self.stockwerkliste):
-            for j, p in enumerate(s.personenliste):
-                if p.wartet:
-                    x = STARTZONE*0.5*PIXEL_PRO_METER
-                else:
-                    x = self.breite - (ENDZONE*0.5*PIXEL_PRO_METER)
-                self.drawPerson(p, x=x, y=self.stockwerkhoehen[i])
-            #print(s.personenliste)
 
         # Aufzüge Zeichnen mit Passagieren:
         for i, a in enumerate(self.aufzugliste):
@@ -160,9 +150,19 @@ class view():
             
             #zuletzt Personen einzeichnen
             for j, p in enumerate(a.personenliste):
-                self.drawPerson(p, x_middle, y_person)
-            
+                #self.drawPerson(p, x_middle, y_person)
+                self.drawPerson(p, p.x*PIXEL_PRO_METER, y_person)
 
+        # Stockwerke zeichnen mit Reisenden:
+        for i, s in enumerate(self.stockwerkliste):
+            for j, p in enumerate(s.personenliste):
+                """if p.wartet:
+                    x = STARTZONE*0.5*PIXEL_PRO_METER
+                else:
+                    x = self.breite - (ENDZONE*0.5*PIXEL_PRO_METER)"""
+                if p.existing:
+                    self.drawPerson(p, x=p.x*PIXEL_PRO_METER, y=self.stockwerkhoehen[i])
+            #print(s.personenliste)
 
         # Ereignisse verarbeiten
         for event in pygame.event.get():

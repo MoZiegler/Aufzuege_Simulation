@@ -45,6 +45,10 @@ class Controller():
 
         # initialisiere die View:
         self.view = View.view(stockwerkliste=self.Stockwerke, aufzugliste=self.Aufzuege, personenliste=self.Personen)
+        self.stockwerkbreite = self.view.berechne_Breite()
+        # Aufzug x-positionen in metern:
+        for i, a in enumerate(self.Aufzuege):
+            a.set_x(self.view.get_aufzuglinkspos(i))
         
         #Eine Person pro Stockwerk spawnen
         for i in range(STOCKWERKE):
@@ -106,12 +110,18 @@ class Controller():
                             signal = a.personenaufnehmen(s)
                             # Signal-leuchtfelder zurücksetzen:
                             self.view.signal_off(index=i, aufzugsignal=signal)
-                            # Die Priorität dieses Stockwerks senken
-                            self.ai.clearFloor(i)
-                            # Neues Zielstockwerk für den Aufzug bestimmen:
-                            a.chooseTarget(startstockwerk=i, stockwerkliste=[s for s in range(STOCKWERKE)])
-                            # Aufzug aus dem Stockwerk nehmen:
-                            self.FreieAufzuege.append(a.exitFloor(j, s))
+                            # falls die letzte person der personenliste schon weit genug rein gelaufen ist:
+                            check = True
+                            for p in a.personenliste:
+                                p.walk_in(aufzugpos=a.x_real, aufzugbreite=a.breite)
+                                check = check and p.check_aufzugx()
+                            if ( len(a.personenliste) > 0 and check) or ( len(a.personenliste) == 0 and len(s.personenliste)== 0):
+                                # Die Priorität dieses Stockwerks senken
+                                self.ai.clearFloor(i)
+                                # Neues Zielstockwerk für den Aufzug bestimmen:
+                                a.chooseTarget(startstockwerk=i, stockwerkliste=[s for s in range(STOCKWERKE)])
+                                # Aufzug aus dem Stockwerk nehmen:
+                                self.FreieAufzuege.append(a.exitFloor(j, s))
                     
                     # wartende Personen im Stockwerk:
                     for p in s.personenliste:
@@ -119,8 +129,13 @@ class Controller():
                         if p.wartet and (self.now > p.startzeit+10) and (self.now - p.startzeit)%(FPS*2)==0:
                             signal = p.aufzugrufknopf_druecken()
                             self.view.signal_on(index=i, personensignal=signal)
+                        # bei zulangem Warten genervt werden:
                         if p.wartet and self.now > p.genervtzeit:
                             p.despawn_genervt()
+                        if not p.wartet and not p.genervt:
+                            p.walk_out(gesamtbreite=self.stockwerkbreite)
+                        if not p.wartet and p.genervt:
+                            p.walk_away()
 
 
                 # abgefertigete (despawnte) Personen:

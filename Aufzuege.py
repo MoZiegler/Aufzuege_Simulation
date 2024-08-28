@@ -28,6 +28,7 @@ class Aufzug():
         self.tuergeschwindigkeit= 0.5/FPS #sec
         self.personenliste = []
         self.x_rang = index
+        self.x_real = 0 #x position des aufzugs in metern, von der view gepasst
         self.y_pos = stockwerk*STOCKWERKHOEHE
         self.stockwerk = stockwerk
         self.zielstockwerk = 0
@@ -77,6 +78,7 @@ class Aufzug():
     # Die Personen, die am Zielstockwerk angekommen sind, steigen aus:
     def personenrauslassen(self, stockwerk):
         for i, p in enumerate(self.personenliste):
+            p.set_x(self.x_real)
             if p.zielstockwerk == stockwerk.index:
                 p.despawn_normal()
                 self.geladenes_gewicht = self.geladenes_gewicht - p.gewicht
@@ -173,6 +175,9 @@ class Aufzug():
     # stop:
     def stop(self):
         pass
+
+    def set_x(self, links_x_pos: float):
+        self.x_real = links_x_pos+self.breite/2
 
     def to_string(self):
         return "Aufzugsposition: x:"+str(self.x_rang)+" y:"+str(self.y_pos)

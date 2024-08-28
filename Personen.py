@@ -22,6 +22,9 @@ class Person():
         self.stat.increment_gesamt()
         self.ai = ai
         #self.aufzugrufknopf_druecken()
+        self.existing = True
+        self.x = STARTZONE/2
+        self.geschwindigkeit = 2 #meter/s
 
     
     def spawn(self):
@@ -60,6 +63,16 @@ class Person():
         #print(self.color, "->", c)
         self.color = c
         return
+    
+    def set_x(self, aufzugpos):
+        self.x = aufzugpos
+
+    def walk_out(self, gesamtbreite):
+        if self.x < gesamtbreite:
+            self.x = self.x + self.geschwindigkeit
+        else:
+            self.existing = False
+
 
     """def __repr__(self) -> str:
         return str("Farbe: "+str(self.color)+", Gewicht: "+str(self.gewicht))"""

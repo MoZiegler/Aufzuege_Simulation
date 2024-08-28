@@ -141,7 +141,7 @@ class Person:
                 self.exiting = False
 
 # Initialisiere Aufzüge
-elevators = [Elevator(150), Elevator(260), Elevator(400)]
+elevators = [Elevator(150), Elevator(275), Elevator(400)]
 
 # Liste für Personen
 persons = []

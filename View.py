@@ -15,7 +15,7 @@ class view():
 
         # Bildschirmgröße: 100 pixel = 1 meter
         # 3m + Aufzugbreiten + je 20cm puffer 
-        self.breite = self.berechne_Breite()
+        self.breite = self.berechne_Breite() * PIXEL_PRO_METER
         
         # Stockwerke sind 2,50m hoch
         self.hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 2*BUFFER*PIXEL_PRO_METER
@@ -32,8 +32,8 @@ class view():
 
         # Stockwerkpositionen, Aufzugpositionen
         self.stockwerkhoehen = [int((h*STOCKWERKHOEHE+STOCKWERKHOEHE+BUFFER)*PIXEL_PRO_METER) for h in reversed(range(self.stockwerkezahl))]
-        self.aufzugpositionen = [int(((a.x_rang*a.breite+BUFFER)+STARTZONE)*PIXEL_PRO_METER) for a in self.aufzugliste]
-        self.aufzugpositionen2 = [(a.x_rang, a.breite, BUFFER) for a in self.aufzugliste]
+        #self.aufzugpositionen = [int(((a.x_rang*a.breite+BUFFER)+STARTZONE)*PIXEL_PRO_METER) for a in self.aufzugliste]
+        #self.aufzugpositionen2 = [(a.x_rang, a.breite, BUFFER) for a in self.aufzugliste]
         #self.aufzuglinkspositionen = [int(((a.x_rang*a.breite)+STARTZONE)*PIXEL_PRO_METER) if a.x_rang==0 else int((a.x_rang*(a.breite+BUFFER)+STARTZONE)*PIXEL_PRO_METER) for a in self.aufzugliste]
         self.aufzuglinkspositionen = [int(STARTZONE*PIXEL_PRO_METER)]
         for a in self.aufzugliste:
@@ -47,11 +47,14 @@ class view():
         self.fontsize = round(32*(PIXEL_PRO_METER/100))
         self.font = pygame.font.Font('freesansbold.ttf', self.fontsize)
 
+    def get_aufzuglinkspos(self, index: int) -> float:
+        return self.aufzuglinkspositionen[i]/PIXEL_PRO_METER
+
     def berechne_Breite(self):
-        w = STARTZONE*PIXEL_PRO_METER
+        w = STARTZONE #*PIXEL_PRO_METER
         for a in self.aufzugliste:
-            w += (a.breite + BUFFER)*PIXEL_PRO_METER
-        w += ENDZONE*PIXEL_PRO_METER
+            w += (a.breite + BUFFER) #*PIXEL_PRO_METER
+        w += ENDZONE #*PIXEL_PRO_METER
         return w
     
     def drawPerson(self, p: Personen.Person, x, y):
@@ -118,7 +121,7 @@ class view():
                 pygame.draw.circle(self.screen, RED, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+BUFFER*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
             else:
                 pygame.draw.circle(self.screen, GRAY, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+BUFFER*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
-        print(self.rufknopfbetaetigungsliste)
+        #print(self.rufknopfbetaetigungsliste)
 
         # Schilder:
         x = (STARTZONE/2)*PIXEL_PRO_METER

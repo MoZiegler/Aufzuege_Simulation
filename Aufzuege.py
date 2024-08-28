@@ -57,7 +57,7 @@ class Aufzug():
         return
 
     # Versuche, alle wartenden Personen aufzunehmen:
-    def personenaufnehmen(self, stockwerk):
+    def personenaufnehmen(self, stockwerk) -> (bool, bool):
         for i, p in enumerate(stockwerk.personenliste):
             # Personen aufnehmen, solange Kapazität nicht überschritten:
             if p.wartet and (self.geladenes_gewicht + p.gewicht <= self.gewichtskapazitaet) and (len(self.personenliste)+1 <= self.personenkapazitaet) :
@@ -68,8 +68,11 @@ class Aufzug():
                 self.personenliste.append(stockwerk.personenliste.pop(i))
                 p.wartet = False # remove?
             """
-            
-        return
+
+        if self.aufwaerts:
+            return (False, True) # Aufwärtssignal löschen
+        else:
+            return (True, False) # Abwärtssignal löschen
 
     # Die Personen, die am Zielstockwerk angekommen sind, steigen aus:
     def personenrauslassen(self, stockwerk):

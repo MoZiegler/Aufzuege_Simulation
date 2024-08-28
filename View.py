@@ -42,7 +42,7 @@ class view():
         #print("gesamthöhe:",self.hoehe,"höhen:",self.stockwerkhoehen)
         #print("gesamtbreite:",self.breite,"aufzug-x-position:",self.aufzuglinkspositionen,"rechte grenze:",self.aufzuegerechtsgrenze)
 
-        self.rufknopfbetaetigungsliste = [(False, 0) for i in range(STOCKWERKE)]
+        self.rufknopfbetaetigungsliste = [(False, False) for i in range(STOCKWERKE)]
 
         self.fontsize = round(32*(PIXEL_PRO_METER/100))
         self.font = pygame.font.Font('freesansbold.ttf', self.fontsize)
@@ -73,16 +73,17 @@ class view():
     def drawPerson2():
         pass
     
-    # Aufzugrufbetätigungssignal an:
-    def signal_on(self, index: int, startzeit):
-        self.rufknopfbetaetigungsliste[index] = (True, startzeit)
+    # Aufzugrufbetätigungssignal durch Personen anschalten:
+    def signal_on(self, index: int, personensignal: (bool, bool)):
+        self.rufknopfbetaetigungsliste[index] = (self.rufknopfbetaetigungsliste[index][0] or personensignal[0], self.rufknopfbetaetigungsliste[index][1] or personensignal[1])
 
-    # Nach einer halben sekunde wieder abschalten
-    def signal_off(self, now):
-        for (i, t) in self.rufknopfbetaetigungsliste:
+    # Aufzugrufbetätigungssignal durch Aufzüge anschalten:
+    def signal_off(self, index: int, aufzugsignal: (bool, bool)):
+        self.rufknopfbetaetigungsliste[index] = (self.rufknopfbetaetigungsliste[index][0] and aufzugsignal[0], self.rufknopfbetaetigungsliste[index][1] and aufzugsignal[1])
+        """for (i, t) in self.rufknopfbetaetigungsliste:
             print(now, t)
             if now - t >= 1:
-                self.rufknopfbetaetigungsliste[i] = (False, 0)
+                self.rufknopfbetaetigungsliste[i] = (False, 0)"""
 
 
     def draw(self):
@@ -110,9 +111,13 @@ class view():
             pygame.draw.rect(self.screen, BLACK, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER, BUFFER*PIXEL_PRO_METER, BUFFER*2*PIXEL_PRO_METER), 2)
             #self.rufknopfbetaetigungsliste
             if self.rufknopfbetaetigungsliste[i][0]:
-                pygame.draw.circle(self.screen, GREEN, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER), BUFFER*0.5*PIXEL_PRO_METER)
+                pygame.draw.circle(self.screen, RED, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
             else:
-                pygame.draw.circle(self.screen, RED, (x, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER), BUFFER*0.5*PIXEL_PRO_METER)
+                pygame.draw.circle(self.screen, GRAY, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
+            if self.rufknopfbetaetigungsliste[i][1]:
+                pygame.draw.circle(self.screen, RED, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+BUFFER*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
+            else:
+                pygame.draw.circle(self.screen, GRAY, (x+BUFFER*0.5*PIXEL_PRO_METER, self.stockwerkhoehen[i]-1.2*PIXEL_PRO_METER+BUFFER*PIXEL_PRO_METER+SIGNALRADIUS), SIGNALRADIUS)
         print(self.rufknopfbetaetigungsliste)
 
         # Schilder:

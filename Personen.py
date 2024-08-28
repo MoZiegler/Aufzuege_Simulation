@@ -43,10 +43,13 @@ class Person():
         return
 
     # returns floor for the graphics in view.
-    def aufzugrufknopf_druecken(self) -> int:
+    def aufzugrufknopf_druecken(self) -> (bool, bool):
         self.ai.increaseFloor(self.startstockwerk)
         # do more
-        return self.startstockwerk
+        if self.zielstockwerk - self.startstockwerk >= 0:
+            return True, False #aufwärstknopf drücken
+        else: 
+            return False, True #abwätsknopf drücken
 
     def stockwerktaste_betaetigen(self):
         return self.zielstockwerk

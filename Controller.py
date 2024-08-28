@@ -49,8 +49,8 @@ class Controller():
         #Eine Person pro Stockwerk spawnen
         for i in range(STOCKWERKE):
             p = self.Stockwerke[i].spawnPerson(stockwerkezahl=STOCKWERKE)
-            iv = p.aufzugrufknopf_druecken()
-            self.view.signal_on(index=iv, startzeit=self.now)
+            signal = p.aufzugrufknopf_druecken()
+            self.view.signal_on(index=i, personensignal=signal)
             self.Personen.append(p)
 
     def to_sting(self) -> str:
@@ -72,15 +72,15 @@ class Controller():
                 if frame % (FPS) == 0:
                     i = random.choice([i for i in range(STOCKWERKE)])
                     p = self.Stockwerke[i].spawnPerson(STOCKWERKE)
-                    iv = p.aufzugrufknopf_druecken()
-                    self.view.signal_on(index=iv, startzeit=self.now)
+                    signal = p.aufzugrufknopf_druecken()
+                    self.view.signal_on(index=i, personensignal=signal)
                     self.Personen.append(p)
                 #alle 2 sekunden, im 'EG' noch mehr Personen spawnen:
                 if frame % (1.5*FPS) == 0:
                     for i in [s.index for s in self.Stockwerke if s.name =='EG']:
                         p = self.Stockwerke[i].spawnPerson(STOCKWERKE)
-                        iv = p.aufzugrufknopf_druecken()
-                        self.view.signal_on(index=iv, startzeit=self.now)
+                        signal = p.aufzugrufknopf_druecken()
+                        self.view.signal_on(index=i, personensignal=signal)
                         self.Personen.append(p)
                 
                 #Aufzüge, die nicht an Stockwerk angedockt sind:
@@ -103,7 +103,9 @@ class Controller():
                         else:
                             if len(a.personenliste) > 0:
                                 a.personenrauslassen(s)
-                            a.personenaufnehmen(s)
+                            signal = a.personenaufnehmen(s)
+                            # Signal-leuchtfelder zurücksetzen:
+                            self.view.signal_off(index=i, aufzugsignal=signal)
                             # Die Priorität dieses Stockwerks senken
                             self.ai.clearFloor(i)
                             # Neues Zielstockwerk für den Aufzug bestimmen:
@@ -115,8 +117,8 @@ class Controller():
                     for p in s.personenliste:
                         # nach 10 sec warten alle 2 sekunden die Taste betätigen.
                         if p.wartet and (self.now > p.startzeit+10) and (self.now - p.startzeit)%(FPS*2)==0:
-                            iv = p.aufzugrufknopf_druecken()
-                            self.view.signal_on(iv, self.now)
+                            signal = p.aufzugrufknopf_druecken()
+                            self.view.signal_on(index=i, personensignal=signal)
                         if p.wartet and self.now > p.genervtzeit:
                             p.despawn_genervt()
 
@@ -127,9 +129,7 @@ class Controller():
                         p.fade()
                 
                             
-
                 self.view.draw()
-                self.view.signal_off(now=self.now)
                 time.sleep(1/FPS)
             
             self.view.quit()

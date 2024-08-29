@@ -157,7 +157,7 @@ class Controller():
                 for p in self.Personen:
                     if not p.wartet:
                         p.fade()
-                    #p.modify_speed(self.slidervalue)
+                    p.modify_speed(self.slidervalue)
                 
                 for a in self.Aufzuege:
                     a.modify_speed(self.slidervalue)

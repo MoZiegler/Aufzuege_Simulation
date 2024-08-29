@@ -1,4 +1,5 @@
 # Seibert_Ziegler
+- Das Programm wird gestartet indem man Controller.py ausführt.
 
 - Es gibt eine open source fahrstuhlmusik und slider, der personen und aufzüge schneller macht (unten im canvas)
 

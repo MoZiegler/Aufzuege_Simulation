@@ -1,6 +1,10 @@
 import Personen
 
 import pygame
+import pygame_widgets
+from pygame_widgets.slider import Slider
+from pygame_widgets.textbox import TextBox
+#from pygame_widgets.slider import Slider
 import random
 import sys
 
@@ -18,7 +22,7 @@ class view():
         self.breite = self.berechne_Breite() * PIXEL_PRO_METER
         
         # Stockwerke sind 2,50m hoch
-        self.hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 2*BUFFER*PIXEL_PRO_METER
+        self.hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 2*BUFFER*PIXEL_PRO_METER + 2*SLIDERHOEHE*PIXEL_PRO_METER
         # Aufzug y_pos Modifizieren, :
         self.EG_hoehe = self.stockwerkezahl*STOCKWERKHOEHE*PIXEL_PRO_METER + 1*BUFFER*PIXEL_PRO_METER
         
@@ -44,8 +48,17 @@ class view():
 
         self.rufknopfbetaetigungsliste = [(False, False) for i in range(STOCKWERKE)]
 
+        # Font für Stockwerke
         self.fontsize = round(32*(PIXEL_PRO_METER/100))
         self.font = pygame.font.Font('freesansbold.ttf', self.fontsize)
+
+        # Fahrstuhlmusik
+        self.music = pygame.mixer.music.load('Elevator_Music_1_hour.mp3')
+        pygame.mixer.music.play()
+
+        # Schieberegler
+        self.slider = Slider(self.screen, BUFFER*PIXEL_PRO_METER, int(self.hoehe-SLIDERHOEHE*PIXEL_PRO_METER*2), int(self.breite-BUFFER*PIXEL_PRO_METER*2-BUFFER*PIXEL_PRO_METER*4), int(SLIDERHOEHE*PIXEL_PRO_METER), min=0, max=10, step=0.1, initial=1.0)
+        self.output = TextBox(self.screen, int(self.breite-4*BUFFER*PIXEL_PRO_METER), int(self.hoehe-2*BUFFER*PIXEL_PRO_METER - 2*SLIDERHOEHE*PIXEL_PRO_METER), BUFFER*PIXEL_PRO_METER*4, BUFFER*PIXEL_PRO_METER*4, fontSize=self.fontsize)
 
     def get_aufzuglinkspos(self, index: int) -> float:
         return self.aufzuglinkspositionen[index]/PIXEL_PRO_METER
@@ -82,7 +95,8 @@ class view():
 
     # Aufzugrufbetätigungssignal durch Aufzüge anschalten:
     def signal_off(self, index: int, aufzugsignal: (bool, bool)):
-        self.rufknopfbetaetigungsliste[index] = (self.rufknopfbetaetigungsliste[index][0] and aufzugsignal[0], self.rufknopfbetaetigungsliste[index][1] and aufzugsignal[1])
+        #self.rufknopfbetaetigungsliste[index] = (self.rufknopfbetaetigungsliste[index][0] and aufzugsignal[0], self.rufknopfbetaetigungsliste[index][1] and aufzugsignal[1])
+        self.rufknopfbetaetigungsliste[index] = (False, False)
         """for (i, t) in self.rufknopfbetaetigungsliste:
             print(now, t)
             if now - t >= 1:
@@ -165,12 +179,15 @@ class view():
             #print(s.personenliste)
 
         # Ereignisse verarbeiten
-        for event in pygame.event.get():
+        events = pygame.event.get()
+        for event in events:
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
         
         # Bildschirm aktualisieren
+        self.output.setText("{:.1f}".format(self.slider.getValue()))
+        pygame_widgets.update(events)
         pygame.display.update()
         #self.clock.tick(FPS)
     

@@ -2,7 +2,7 @@ STOCKWERKE = 5
 AUFZUEGE = 4
 LAUFZEIT = 1200 # Frames
 FPS = 30 # Frames Per Second
-STRATEGIE = 'demokratisch' #'alle' # 'random' # 'demokratisch' # 'kommuniziert'
+STRATEGIE = 'random' #'alle' # 'random' # 'demokratisch' # 'kommuniziert'
 EG = 1
 
 # Farben
@@ -29,3 +29,6 @@ PERSONENFARBE = BLUE
 
 AUFZUGFARBE = GRAY
 SIGNALRADIUS = BUFFER*0.5*PIXEL_PRO_METER
+SLIDERHOEHE = 0.2
+PENTHOUSE = False
+BUNKER = False

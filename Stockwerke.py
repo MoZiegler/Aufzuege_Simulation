@@ -41,7 +41,26 @@ class Stockwerk():
     #Überladen
     def to_string(self):
         return "Stockwerkindex: "+str(self.index)+", Aufzugliste: "+str(self.aufzugliste)+", Personenliste: "+str(self.personenliste)
+
+class Funktionalstockwerk(Stockwerk):
+    def __init__(self, ai: AufzuegeAI.AufzugAI, stat: Statistik.Statistik, index=0) -> None:
+        super().__init__(ai, stat, index)
+
+    def spawnPenthouseAufzug(self, x_rang, stockwerkindex) -> Aufzuege.Penthouseaufzug:
+        a = Aufzuege.Penthouseaufzug(ai=self.ai, index=x_rang, stockwerk=stockwerkindex)
+        self.aufzugliste.append(a)
+        return a
     
+    def spawnBunkerAufzug(self, x_rang, stockwerkindex) -> Aufzuege.Penthouseaufzug:
+        a = Aufzuege.Penthouseaufzug(ai=self.ai, index=x_rang, stockwerk=stockwerkindex)
+        self.aufzugliste.append(a)
+        return a
+    
+    def spawnVIP(self, stockwerkezahl)-> Personen.Person:
+        p = Personen.VIP(ai=self.ai, stat=self.stat, startstockwerk=self.index, stockwerkezahl=stockwerkezahl)
+        self.personenliste.append(p)
+        return p
+
 if __name__ == "__main__":
     stat = Statistik.Statistik()
     ai = AufzuegeAI.AufzugAI

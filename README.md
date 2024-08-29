@@ -9,3 +9,5 @@
 - Personen haben je nach gewicht verschiedene breiten. Farben sind zufällig. VIP-Personen werden in zukunft gelb implementiert.
 
 - die Knöpfe sind nur for show, personen die nach oben wollen drücken oben und analog unten. die strategie bestimmt wohin gefahren wird.
+
+- es werden barplots und histogramme der statistiken mit unterschiedlicher strategie gezeichnet.

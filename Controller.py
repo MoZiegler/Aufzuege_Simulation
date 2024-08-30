@@ -69,7 +69,7 @@ class Controller():
     def one_sec_loop(self, laufzeit):
             for frame in range(laufzeit):
                 self.now = time.time()
-                print(self.now)
+                #print(self.now)
                 #print(frame)
                 
                 #alle 1 sekunden, Personen zufällig spawnen:
@@ -103,7 +103,7 @@ class Controller():
                     # angedockte Aufzüge im Stockwerk:
                     for j, a in enumerate(s.aufzugliste):
                         if not a.tuer_offen:
-                            a.openDoor()
+                            a.openDoor() 
                         else:
                             if len(a.personenliste) > 0:
                                 a.personenrauslassen(s)

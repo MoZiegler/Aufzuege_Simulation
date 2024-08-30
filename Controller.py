@@ -7,6 +7,7 @@ import Personen
 import Statistik
 import View
 import AufzuegeAI
+import Plotting
 
 from config import *
 
@@ -18,19 +19,22 @@ class Controller():
         self.Personen = []
         self.now = time.time()
         self.stat = Statistik.Statistik()
-        self.ai = AufzuegeAI.AufzugAI(STOCKWERKE) # AufzuegeAI.AufzugAI(STOCKWERKE)
-        
+        self.ai = AufzuegeAI.KommunizierteAufzugAI(STOCKWERKE) # AufzuegeAI.AufzugAI(STOCKWERKE)
 
         #stockwerke spawnen:
         for i in range(STOCKWERKE):
-            s = Stockwerke.Stockwerk(ai=self.ai, stat=self.stat, index=i)
+            s = Stockwerke.Funktionalstockwerk(ai=self.ai, stat=self.stat, index=i)
             if i == EG:
                 s.set_name('EG')
+            elif i == STOCKWERKE-1 and i > EG and PENTHOUSE:
+                s.set_name('Penthouse')
+            elif i == 0 and i < EG and BUNKER:
+                s.set_name('Bunker')
             else:
-                s.set_name(str(i-EG))
+                s.set_name(str(i-EG)+'OG')
             self.Stockwerke.append(s)
         # kellergeschosse benennen:
-        for i in [i for i in range(STOCKWERKE) if i<EG]:
+        for i in [i for i in range(STOCKWERKE) if i<EG and not ( i==0 and BUNKER) ]:
             self.Stockwerke[i].set_name('K'+str((EG-i)))
 
         #Aufzüge im EG spawnen
@@ -39,32 +43,35 @@ class Controller():
             #a= self.Stockwerke[0].spawnAufzug(x_rang=i, stockwerkindex=0)
             if i != 0:
                 a = self.Stockwerke[EG].spawnKleinerAufzug(x_rang=i, stockwerkindex=EG)
-            else:
+            if i == 0:
                 a = self.Stockwerke[EG].spawnGrosserAufzug(x_rang=i, stockwerkindex=EG)
+            if i == AUFZUEGE-1:
+                a = self.Stockwerke[EG].spawnPenthouseAufzug(x_rang=i, stockwerkindex=EG)
             self.Aufzuege.append(a)
 
         # initialisiere die View:
         self.view = View.view(stockwerkliste=self.Stockwerke, aufzugliste=self.Aufzuege, personenliste=self.Personen)
         self.stockwerkbreite = self.view.berechne_Breite()
+        self.slidervalue = self.view.slider.getValue()
         # Aufzug x-positionen in metern:
         for i, a in enumerate(self.Aufzuege):
             a.set_x(self.view.get_aufzuglinkspos(i))
         
         #Eine Person pro Stockwerk spawnen
-        for i in range(STOCKWERKE):
+        for i in range(STOCKWERKE if not PENTHOUSE else STOCKWERKE-1):
             p = self.Stockwerke[i].spawnPerson(stockwerkezahl=STOCKWERKE)
             signal = p.aufzugrufknopf_druecken()
             self.view.signal_on(index=i, personensignal=signal)
             self.Personen.append(p)
 
-    def to_sting(self) -> str:
+    def to_sting(self, full) -> str:
         s = ''
-        for i in range(STOCKWERKE):
-            s += self.Stockwerke[i].to_string()
-            s += '\n'
+        if full:
+            for i in range(STOCKWERKE):
+                s += self.Stockwerke[i].to_string()
+                s += '\n'
         s += self.stat.to_string()
         return s
-
 
     def one_sec_loop(self, laufzeit):
             for frame in range(laufzeit):
@@ -73,19 +80,26 @@ class Controller():
                 #print(frame)
                 
                 #alle 1 sekunden, Personen zufällig spawnen:
-                if frame % (FPS) == 0:
-                    i = random.choice([i for i in range(STOCKWERKE)])
+                if frame % int(FPS/self.slidervalue) == 0:
+                    i = random.choice([i for i in range(STOCKWERKE if not PENTHOUSE else STOCKWERKE-1)])
                     p = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                     signal = p.aufzugrufknopf_druecken()
                     self.view.signal_on(index=i, personensignal=signal)
                     self.Personen.append(p)
-                #alle 2 sekunden, im 'EG' noch mehr Personen spawnen:
-                if frame % (1.5*FPS) == 0:
+                #alle 1.5 sekunden, im 'EG' noch mehr Personen spawnen:
+                if frame % int(1.5*FPS/self.slidervalue) == 0:
                     for i in [s.index for s in self.Stockwerke if s.name =='EG']:
                         p = self.Stockwerke[i].spawnPerson(STOCKWERKE)
                         signal = p.aufzugrufknopf_druecken()
                         self.view.signal_on(index=i, personensignal=signal)
                         self.Personen.append(p)
+                #alle 1 sekunden, im 'EG' noch mehr VIPs spawnen:
+                """if frame % int(1*FPS/self.slidervalue) == 0:
+                    for i in [s.index for s in self.Stockwerke if s.name =='EG']:
+                        p = self.Stockwerke[i].spawnVIP(STOCKWERKE)
+                        signal = p.aufzugrufknopf_druecken()
+                        self.view.signal_on(index=i, personensignal=signal)
+                        self.Personen.append(p)"""
                 
                 #Aufzüge, die nicht an Stockwerk angedockt sind:
                 for i, a in enumerate(self.FreieAufzuege):
@@ -130,7 +144,7 @@ class Controller():
                             signal = p.aufzugrufknopf_druecken()
                             self.view.signal_on(index=i, personensignal=signal)
                         # bei zulangem Warten genervt werden:
-                        if p.wartet and self.now > p.genervtzeit:
+                        if p.wartet and self.now > p.genervtzeit_modifiziert:
                             p.despawn_genervt()
                         if not p.wartet and not p.genervt:
                             p.walk_out(gesamtbreite=self.stockwerkbreite)
@@ -139,11 +153,15 @@ class Controller():
 
 
                 # abgefertigete (despawnte) Personen:
+                self.slidervalue = max(self.view.slider.getValue(), 0.000000001)
                 for p in self.Personen:
                     if not p.wartet:
                         p.fade()
+                    p.modify_speed(self.slidervalue)
                 
-                            
+                for a in self.Aufzuege:
+                    a.modify_speed(self.slidervalue)
+
                 self.view.draw()
                 time.sleep(1/FPS)
             
@@ -156,4 +174,6 @@ class Controller():
 if __name__ == "__main__":
     c = Controller()
     c.one_sec_loop(laufzeit=LAUFZEIT)
-    #print(c.to_sting())
+    print(c.to_sting(full=False))
+    Plotting.barplot(strategie=STRATEGIE, stats=c.stat)
+    Plotting.histogram(strategie=STRATEGIE, stats=c.stat)
